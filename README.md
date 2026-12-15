@@ -92,7 +92,8 @@
 
 ## 署名与许可
 
-原作 [@changzhuo0200](https://github.com/changzhuo0200)。欢迎同学们继续搭建随园，请保留作者和项目出处。
+原作 [@changzhuo0200](https://github.com/changzhuo0200)。欢迎各位老师和同学们fork或者star本作品继续搭建南师大随园校区，请保留作者和项目出处。
+本作作者（联系方式：frosttay@126.com;changzhuo02@gmail.com）并无代码或计算机背景，制作此作品纯属雪天的偶然+对于6.3astra的好奇+南师大本科毕业生的身份叠加，如有错误，大家批评指正、优化修改！好的建模作品需要一起创造，无限进步～
 
 - 原创程序按 [MIT](LICENSE) 开源。复制或分发实质部分时须保留版权与许可声明。离线主页面已内嵌本项目及 Three.js 的许可。
 - 原创场景美术、文档、配乐、渲染图和影片的原创部分采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。分享或改编请在作品说明或片尾等合理位置注明作者、来源、许可和改动情况。
