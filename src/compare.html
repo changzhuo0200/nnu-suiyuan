@@ -1,0 +1,62 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>随园 · 图纸核对</title>
+<style>
+*{box-sizing:border-box}body{font:14px/1.6 system-ui,sans-serif;margin:0;color:#223731;background:#f5f4ed}
+main{padding:3vw;max-width:1900px;margin:auto}
+header,section,footer{display:flex;align-items:center;justify-content:space-between;gap:20px}
+h1{font:400 32px "Songti SC",serif;margin:.25em 0;letter-spacing:.11em}
+small{letter-spacing:.08em;color:#686d65}aside{width:235px;flex:none}
+figure{margin:0;position:relative;flex:1;background:white}svg{display:block;width:100%;height:auto}
+input,button,a{font:inherit;color:inherit;border:0;padding:9px 12px}input{width:100%;background:white;border-bottom:1px solid #bebfb7}
+button{cursor:pointer;background:none;text-align:left}
+button.active,button:hover{background:#e7e7dd}
+div{height:min(61vh,40vw);overflow:auto;padding:6px 0}
+div button{width:100%;font-size:13px}div span{font:11px Georgia;color:#98978b;margin-right:12px}
+a{text-decoration:none;background:#185747;color:white;display:inline-block;padding:10px 24px}
+summary{cursor:pointer}footer{padding-top:16px;border-top:1px solid #d0cec2;margin-top:22px}
+label{white-space:nowrap;display:flex;gap:8px}label input{width:auto;accent-color:#006347}
+g{cursor:pointer;fill:#2e8392;fill-opacity:.36;stroke:#185651;stroke-width:1.7}
+g.active,g:hover{fill:#ef702e;fill-opacity:.55;stroke:#bf3a09;stroke-width:3}
+g.active circle{fill:#c62916;fill-opacity:1;stroke:white}
+@media(max-width:760px){header{flex-wrap:wrap;gap:8px}section{flex-direction:column}h1{font-size:23px}aside,figure{width:100%}div{height:27vh;display:grid;grid-template-columns:1fr 1fr}footer{flex-wrap:wrap}}
+body,h1,button,input{font-family:"Kaiti SC",STKaiti,KaiTi,serif}
+</style>
+<main><header><h1>随园 · 图纸核对</h1><label><input type="checkbox" id="track" checked>导览与台阶</label><label><input id="show" type="checkbox" checked>模型轮廓</label></header>
+<p>底图由校园模型生成，北向上。蓝绿色框对应模型主体，圆点表示场地或校门。橙线为导览，紫色短线为主要梯段。朝向与相对高度均为模型估值，以大草坪为零。</p>
+<section><figure><svg viewBox="40 160 1480 790">PLAN_IMAGE<svg id="marks" overflow="visible"></svg><svg id="overlay" overflow="visible" pointer-events="none" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="TRACK_DATA" stroke="#ce5819" stroke-width="5"/><path d="STEP_DATA" stroke="#77398e" stroke-width="10"/></svg></svg></figure>
+<aside><input type="search" placeholder="查找楼号或地点" aria-label="查找楼号或地点"><div></div></aside></section>
+<footer><strong></strong><small></small><label><input id="shell" type="checkbox">隐藏树木</label><a>在三维场景中打开 ↗</a></footer></main>
+<script>
+const data=LIST_DATA, marks=document.querySelector('#marks'),list=document.querySelector('div'),q=document.querySelector('input[type=search]'), show=document.querySelector('#show')
+document.querySelector('#track').onchange=e=>document.querySelector('#overlay').style.display=e.target.checked?'':'none'
+function choose(i,scroll){
+ const [name,u,v,w,r,desc]=data[i]
+ document.querySelector('strong').textContent=name
+ document.querySelector('small').textContent=desc+'　·　图上中心 ('+u+', '+v+')　·　'+(data[i][8]==='—'?'':'朝'+data[i][8]+'　·　')+data[i][9]+' 米'
+ const shell=document.querySelector('#shell')
+ shell.onchange=()=>document.querySelector('a').href='index.html'+(shell.checked?'?buildings':'')+'#site='+i
+ shell.onchange()
+ document.querySelectorAll('.active').forEach(e=>e.classList.remove('active'))
+ const a=list.children[i],b=marks.children[i];a.classList.add('active');b.classList.add('active')
+ if(scroll)list.scrollTop=a.offsetTop-list.firstChild.offsetTop-list.clientHeight*.4
+ filter()
+}
+function filter(){
+ const clean=t=>t.replace(/[ 号]/g,'')
+ data.forEach(([n],i)=>{
+  const ok=clean(n).includes(clean(q.value))
+  list.children[i].hidden=!ok
+  marks.children[i].style.display=ok&&show.checked?'':'none'
+ })
+}
+data.forEach(([name,u,v,w,angle,note,d,deg],i)=>{
+ let btn=document.createElement('button')
+ btn.innerHTML='<span>'+String(i+1).padStart(3,'0')+'</span>'+name
+ btn.onclick=()=>choose(i,false);list.append(btn)
+ let g=document.createElementNS('http://www.w3.org/2000/svg','g')
+ g.setAttribute('transform','translate('+u+' '+v+') rotate('+deg+')')
+ g.innerHTML='<title>'+name+'</title>'+(d?'<rect x="'+(-w*.865)+'" y="'+(-d*.865)+'" width="'+w*1.73+'" height="'+d*1.73+'"/>':'')+(u===1082&&v===458?'<rect x="-37.89" y="-10.38" width="19.21" height="20.76"/><rect x="18.68" y="-10.38" width="19.21" height="20.76"/>':'')+'<circle r="'+(d?3:7)+'"/>'
+ g.onclick=()=>choose(i,true);marks.append(g)
+})
+q.oninput=filter;show.onchange=filter;choose(0,false)
+</script></html>

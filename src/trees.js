@@ -1,0 +1,240 @@
+import {onPath,trunk} from './clearance.js'
+import {height,drape} from './land.js'
+import * as T from 'three'
+import {scene,structureOnly,Batch,V,C,rand,pick,pi,tau,sin,cos,texture,surface,winter,time,growth,wind,clamp,flow,dusk} from './world.js'
+import {map,along,north} from './catalog.js'
+// Plant only after the building shells and recreation areas have been located.
+let exclusion=[]
+export function preparePlanting(solids){
+ const zones=[ [1329,561,17,8,-pi/2],[694,585,73,28,pi/2+north],
+  [703,736,152,86,north],[488,699,37,31,along],[776,317,32,16,pi/2],
+  [1008,366,32,19,pi/2],[769,358,16,22.6,0],[1303,580,13,10,0]]
+ exclusion=[...solids,...zones.map(([u,v,w,d,a])=>{
+  const [x,z]=map(u,v);return {x,z,a,w:w/2,d:d/2}
+ })].map(b=>({...b,c:cos(b.a),s:sin(b.a)}))
+}
+function blocked(x,z,margin){
+ if(x>5&&x<14&&z>172&&z<186)return true
+ if(x>114&&x<150&&Math.abs(z+192)<5)return true
+ if(Math.abs(z-118)<4&&x> -104&&x< -79)return true
+ if(Math.abs(z-155)<4.8&&x>4&&x<16)return true
+ if(Math.abs(Math.abs(x)-35)<2.83&&z> -79&&z<54)return true
+ if(Math.abs(z+12)<3.1&&Math.abs(x)<55)return true
+ if(z> -18&&z< -6&&Math.abs(x)<60)return true
+ if(x>25&&x<42&&z< -192&&z> -235)return true
+ if(x>26&&x<42&&z< -18&&z> -57)return true
+ if(x< -134&&x> -153&&z>24&&z<49)return true
+ if(x< -79&&x> -109&&z> -192&&z< -20)return true
+ if(z>63&&z<190&&Math.abs(x)<4.8+margin)return true
+ return exclusion.some(b=>{
+  const dx=x-b.x,dz=z-b.z
+  const across=Math.abs(dx*b.c-dz*b.s),forward=dx*b.s+dz*b.c
+  return across<b.w+margin&&Math.abs(forward)<b.d+margin||across<5+margin&&forward>0&&forward<b.d+7.2+margin
+ })
+}
+const bark=surface('bark'),leafData=[],bushData=[],limbs=[]
+const atlas=texture(1024,1024,(ctx,w,h)=>{
+ for(let j=0;j<16;j++){
+  const u=j%4*256+128,v=(j>>2)*256+128
+  let num=j<4?135:j<8?220:j<12?430:80
+  for(let i=0;i<num;i++){
+   const t=rand(0,tau),r=Math.sqrt(rand())*rand(65,111),x=cos(t)*r,y=sin(t)*r
+   const size=rand(5,14)*(j<4?1:j<8?.82:j<12?.93:1.32)
+   const f=Math.min(255,Math.floor(rand(95,236)+i/num*39-y*.13))
+   ctx.save();ctx.translate(u+x,v+y);ctx.rotate(rand(0,tau));ctx.scale(size*rand(.45,1),size)
+   ctx.fillStyle='rgb('+f+','+f+','+f+')';ctx.beginPath()
+   if(j<4||j>=12){ctx.moveTo(0,1);ctx.arc(0,1,1.53,-2.36,-1.59);ctx.lineTo(.05,-.15);ctx.arc(0,1,1.52,-1.51,-.77);ctx.closePath()}
+   else ctx.ellipse(0,0,.6,1,0,0,tau)
+   ctx.fill();ctx.restore()
+  }
+ }
+})
+const vs=`
+attribute vec3 center; attribute vec3 tint; attribute vec4 param;
+uniform float tm,win,born;uniform vec4 gust;uniform vec3 flow;uniform float dusk;
+varying vec2 tuv;varying vec3 hue;varying float dist; varying float mist;
+void main(){
+ float x=param.y;float f=smoothstep(param.w,param.w+.32,born);
+ vec3 c=center;
+ float decid=1.-step(.5,x);
+ float scale=f;
+ c.y*=min(1.,.7+.3*f);
+ float breeze=sin(tm*1.42+c.x*1.26+c.z*.35)+.5*sin(tm*2.3+c.y*2.);
+ c.x+=breeze*min(.084,c.y*.013);
+ c.y+=breeze*.023;
+ vec2 delta=c.xz-gust.xy;
+ float distance3D=length(vec3(delta,(c.y-flow.y)*.69));
+ float age=max(tm-gust.w-distance3D*.066-param.x*.027,0.);
+ float response=sin(age*(5.6-.17*min(6.,param.x)))*exp(-age*1.97-distance3D*distance3D*.067);
+ response+=.18*sin(age*9.)*exp(-age*2.46-distance3D*distance3D*.042);
+ c.xz+=response*(flow.xz+.5*length(flow.xz)*normalize(delta+.001));
+ c.y-=response*length(flow.xz)*.34;
+ vec4 mv=modelViewMatrix*vec4(c,1.);
+ vec2 corner=position.xy;
+ float a=param.z+.043*breeze+.36*response*length(flow.xz);
+ mv.xy+=mat2(cos(a),-sin(a),sin(a),cos(a))*corner*param.x*scale;
+ gl_Position=projectionMatrix*mv;
+ float id=floor(x*16.);
+ tuv=(vec2(mod(id,4.),floor(id/4.))+.5+corner*.985)*.25;
+ float top=corner.x*sin(a)+corner.y*cos(a);
+ float dusting=.078*sin(center.x*11.+center.z*9.)+.07*sin(center.y*3.);
+ float cap=smoothstep(-.35,.27,top+dusting);
+ vec3 cold=mix(tint*vec3(.43,.53,.62),vec3(.14,.187,.21),.65);
+ hue=mix(tint,mix(cold,vec3(.94,1.02,1.14),.12+.88*cap),win);
+ hue*=mix(vec3(1.),vec3(.107,.145,.238),dusk);
+ dist=-mv.z;mist=smoothstep(325.,481.,length((c.xz+vec2(30.,170.))*vec2(1.64,1.)))*smoothstep(28.,117.,cameraPosition.y);
+}`
+const fs=`
+uniform sampler2D atlas;uniform vec3 fogC; uniform float dens;
+varying vec2 tuv;varying vec3 hue;varying float dist; varying float mist;
+void main(){
+ vec4 t=texture2D(atlas,tuv);
+ float alpha=smoothstep(.137,.58,t.a)*smoothstep(.32,1.35,dist); if(alpha<.015)discard;
+ vec3 c=hue*(.14+t.r*t.r*1.05);
+ gl_FragColor=vec4(mix(c,fogC,1.-(1.-mist)*exp(-dens*dens*dist*dist)),alpha);
+ #include <colorspace_fragment>
+}`
+export const fogDensity={value:.008}
+function cards(data,cast){
+ const geo=new T.InstancedBufferGeometry().copy(new T.PlaneGeometry(1,1)),n=data.length/10
+ const attr=new T.InstancedInterleavedBuffer(new Float32Array(data),10)
+ for(let [name,size,i] of [['center',3,0],['tint',3,3],['param',4,6]])geo.setAttribute(name,new T.InterleavedBufferAttribute(attr,size,i))
+ geo.instanceCount=n;data.length=0
+ let uniforms={tm:time,win:winter,born:growth,gust:wind,flow,dusk,atlas:{value:atlas},fogC:{value:scene.fog.color},dens:fogDensity}
+ let m=new T.ShaderMaterial({uniforms,vertexShader:vs,fragmentShader:fs,alphaToCoverage:true,side:T.DoubleSide})
+ const o=new T.Mesh(geo,m);o.frustumCulled=false;scene.add(o)
+ if(cast){
+  o.castShadow=true
+  o.customDepthMaterial=new T.ShaderMaterial({uniforms,vertexShader:vs,fragmentShader:`#include <packing>
+  varying vec2 tuv;uniform sampler2D atlas;void main(){if(texture2D(atlas,tuv).a<.48) discard;gl_FragColor=packDepthToRGBA(gl_FragCoord.z);}`,side:T.DoubleSide})
+ }
+}
+export function foliage(x,y,z,r,color,f=1,type=2,delay=.38,cast=false){
+ if(structureOnly)return
+ const c=new C(color).multiplyScalar(f)
+ let id=type===0?rand(0,.249):type===1?rand(.25,.499):type===2?rand(.50,.749):rand(.75,.999)
+ if(type===3)id=rand(0,.249)
+ ;(cast?leafData:bushData).push(x,y+height(x,z),z,c.r,c.g,c.b,r,id,rand(-pi,pi),delay)
+}
+const palettes=[[0xffbc13,0xffce23,0xffaf04,0xffdd41,0xfc9d06],[0xd05216,0xef8030,0xbf3920,0xd59427],[0x506031,0x394d2b,0x475539,0x273f32],[0x7b8429,0xc6a135,0xb57422]]
+function cluster(p,origin,H,type,scale,qty,delay){
+ let palette=palettes[type]
+ for(let i=0;i<qty;i++){
+  const angle=rand(0,tau),radius=scale*rand(.05,1.1),x=p.x+cos(angle)*radius,y=p.y+rand(-.6,.6)*scale,z=p.z+sin(angle)*radius
+  let sun=clamp(.39+((x-origin.x)*.68-(z-origin.z)*.47)/H*1.2+(y/H-.7)*.97+(y-p.y)/scale*.32)
+  let f=(.27+sun*1.17)*rand(.69,1.36)
+  foliage(x,y,z,rand(.75,1.62)*scale,pick(palette),f,type,delay+rand(0,.085),true)
+ }
+}
+export function tree(x,z,H,type=0,size=1,detail=1){
+ if(structureOnly||blocked(x,z,.45))return
+ const start=leafData.length,reject=onPath(x,z,.63)
+ const b=new Batch(),o=new V(x,0,z),color=type===2?0x45372a:0x49372c
+ let p=o.clone(),phase=rand(0,tau)
+ const r=H*.024*size
+ for(let j=0;j<7;j++){
+  let a=j*.898
+  b.pole(new V(x+r*2.3*cos(a),-.18,z+r*2.3*sin(a)),new V(x,.59,z),r*.24,color,r*.65)
+ }
+ function branch(a,dir,length,radius,depth,az){
+  let pt=a.clone()
+  for(let k=0;k<3;k++){
+   let sub=dir.clone().add(new V(rand(-.22,.22),rand(-.16,.16),rand(-.22,.22))).normalize().multiplyScalar(length/3),next=pt.clone().add(sub)
+   b.pole(pt,next,radius*(1-k*.16),color,radius*(.84-k*.16),depth>1?7:4)
+   pt=next
+  }
+  if(depth>0){
+   let n=depth===1?3:2
+   for(let i=0;i<n;i++){
+    const a=az+rand(.41,1.54)*(i===0?-1:i===2?0:1),d=new V(cos(a),rand(.2,1.72),sin(a)).normalize()
+    if(i===2)d.y=rand(-.5,.15)
+    branch(pt,d,length*rand(.53,.78),radius*.49,depth-1,a)
+   }
+  }else{
+   cluster(pt,o,H,type,H*rand(.045,.084)*size,detail>1?8:5,.29+pt.y/H*.22)
+   if(detail>1){
+    let q=pt.clone()
+    for(let j=0;j<4;j++){
+     let next=q.clone().add(new V(rand(-.22,.22),rand(-.47,-.16),rand(-.22,.22)))
+     b.pole(q,next,.015,color,.008,4)
+     foliage(next.x,next.y,next.z,rand(.47,.92),pick(palettes[type]),rand(.55,1.28),type,.52,true);q=next
+    }
+   }
+  }
+ }
+ for(let i=0;i<13;i++){
+  let next=p.clone().add(new V(rand(-.28,.28),H*.069,rand(-.27,.27)))
+  let radius=r*(1-i*.07)
+  b.blob(p.x,p.y,p.z,radius*1.09,radius*1.09,radius*1.09,color);b.pole(p,next,radius*(i===0?1.4:1.02),color,radius-r*.065,10)
+  if(i>=3){
+   let az=phase+i*2.4,dir=new V(cos(az),rand(.52,1.58),sin(az)).normalize()
+   branch(next,dir,H*(.247-i*.009)*size,radius*.64,detail>1?3:2,az)
+  }
+  p=next
+ }
+ if(reject){leafData.length=start;return}
+ trunk(x,z,r)
+ limbs.push(drape(b).mesh(bark))
+}
+export function frameBranch(a,b,c){
+ if(structureOnly)return
+ const wood=new Batch()
+ let curve=new T.CatmullRomCurve3([a,b,c])
+ for(let i=0;i<16;i++){
+  let p=curve.getPoint(i/16),q=curve.getPoint((i+1)/16)
+  wood.pole(p,q,.35-i*.019,0x3d2d21,.336-i*.019,10)
+  if(i<3)continue
+  let t=p.clone()
+  for(let k=0;k<5;k++){
+   let u=t.clone().add(new V(rand(-.36,.53),rand(-.26,.35),i%2?-.48:.47))
+   wood.pole(t,u,.069-k*.012,0x413126,.054-k*.011)
+   cluster(u,a,6,0,.65,5,.48)
+   if(k===4||k===2)for(let j=0;j<6;j++){
+    let v=u.clone().add(new V(rand(-.13,.23),rand(-.3,-.08),rand(-.17,.17)))
+    wood.pole(u,v,.014,0x42301b,.008,4)
+    foliage(v.x,v.y,v.z,rand(.36,.69),pick(palettes[0]),rand(.65,1.65),0,.54,true)
+    u=v
+   }
+   t=u
+  }
+ }
+ limbs.push(wood.mesh(bark))
+}
+const bulk=new Batch()
+export function grove(x,z,h,t=2,y=0,skip=false){
+ if(structureOnly)return
+ skip=skip||blocked(x,z,1.55)||onPath(x,z,.78)
+ if(!skip)trunk(x,z,h*.02)
+ let base=pick(palettes[t])
+ if(!skip){
+  const foot=new V(x,y-.28,z),top=new V(x,y+h*.81,z)
+  bulk.pole(foot,top,h*.019,0x463c2d,h*.007,7)
+  if(z>75&&z<186&&Math.abs(x)<55)bulk.pole(foot,new V(x,y+1.12,z),h*.0198,0xd5d3c6,h*.0186,7)
+  for(let k=0;k<5;k++){
+   const a=k*2.397+x+z
+   bulk.pole(new V(x,y+h*(.24+k*.085),z),new V(x+h*.215*cos(a),y+h*(.55+.059*k),z+h*.215*sin(a)),h*.009,0x473726,h*.002,5)
+  }
+ }
+ for(let i=0;i<13;i++){
+  let a=rand(0,tau),r=rand(.012,.27)*h
+  if(skip){for(let k=0;k<6;k++)rand();continue}
+  foliage(x+r*cos(a),y+h*rand(.47,.97),z+r*sin(a),h*rand(.39,.83)*(t===1?.8:1),base,rand(.42,1.04),t,.34+rand(0,.23),i%3===0)
+ }
+}
+export function bush(x,z,w,h,deep=w){
+ if(structureOnly)return
+ const paint=pick([0x405522,0x424f27,0x536328,0x294633])
+ const skip=onPath(x,z,Math.min(2,w*.61)),start=bushData.length
+ if(!skip)bulk.blob(x,h*.44,z,w*.88,h*.54,deep*.84,paint)
+ for(let i=0;i<38;i++){
+  let a=rand(0,tau),u=rand(-.24,1.56)
+  foliage(x+w*cos(u)*cos(a)*.83,h*(.38+sin(u)*.57),z+deep*cos(u)*sin(a)*.83,rand(.31,.77)*Math.min(w,h),paint,rand(.48,1.42)*(.72+.56*sin(u)))
+ }
+ if(skip)bushData.length=start
+}
+export function finishTrees(){
+ if(structureOnly)return
+ limbs.push(drape(bulk).mesh(surface('hedge')))
+ cards(leafData,true);cards(bushData,false)
+}
+export function growTrees(t){for(let o of limbs)o.scale.y=Math.max(.001,t)}

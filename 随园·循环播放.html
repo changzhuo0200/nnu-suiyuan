@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>随园 · 秋去雪来</title>
+<style>
+html,body,video{display:block;margin:0;width:100%;height:100%;background:#0b0d0f;object-fit:contain}
+video{outline:0}
+</style></head>
+<body>
+<video playsinline loop autoplay muted controls preload="auto" aria-label="随园 · 秋去雪来，有声循环影片">
+ <source src="南师随园·秋去雪来-4K.mp4" type="video/mp4">
+ <source src="南师随园·秋去雪来-1080p.mp4" type="video/mp4">
+ <source src="docs/film.mp4" type="video/mp4">
+</video>
+<script>
+const v=document.querySelector('video')
+if(location.protocol!=='file:')v.src='docs/film.mp4'
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey)return
+ if(e.code==='KeyM')v.muted=!v.muted
+ if(e.code==='KeyF')document.fullscreenElement?document.exitFullscreen():v.requestFullscreen()
+})
+</script>
+</body></html>

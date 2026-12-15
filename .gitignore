@@ -1,0 +1,15 @@
+node_modules
+test/*.png
+.DS_Store
+test/v1/
+test/*.jpg
+/references/
+/实景预览/
+/*4K宣传图/
+/*.mp4
+/*.zip
+/*.jpg
+/公开轮廓核对/*.json
+!/公开轮廓核对/map_spec.json
+/公开轮廓核对/*.html
+/公开轮廓核对/README_USAGE.md

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#292719">
+<title>随园 · 南京师范大学</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--pad:clamp(24px,3.5vw,68px);--v:clamp(26px,5vh,58px);--ink:#f5f1e9}
+body{margin:0;background:#292719;overflow:hidden;color:var(--ink);font-family:"Songti SC",STSong,"Noto Serif CJK SC",SimSun,serif}
+canvas{display:block;cursor:grab;outline:none}canvas:active{cursor:grabbing}
+body:after{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse 30% 52% at 0 0,#1e190ea6,transparent),linear-gradient(#2418081f,transparent 20%,transparent 74%,#140f0980)}
+button{cursor:pointer;outline-offset:4px;display:inline-flex;align-items:center;justify-content:center;gap:9px;border:none;background:none;color:inherit;font:inherit;letter-spacing:.12em;padding:0;transition:background .22s,color .25s,transform .22s}
+button:active{transform:scale(.95)}button:focus-visible{outline:1px solid ivory}
+svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.45}
+header,aside,nav,footer,#season{position:fixed;display:flex;z-index:1;align-items:center;gap:13px;user-select:none}
+header{top:var(--v);left:var(--pad);align-items:center;text-shadow:0 2px 17px #150f09a6;pointer-events:none;gap:17px}
+h1{margin:0;font:300 clamp(39px,3.75vw,63px)/1.05 "Songti SC","STSong","Noto Serif CJK SC",serif;letter-spacing:.14em}
+header div{display:grid;gap:6px;padding-left:17px;border-left:1px solid #fff5dd80}
+header b{font:400 12px/1.2 "Baskerville","Times New Roman",serif;letter-spacing:.31em}
+header small{font:400 11px/1.25 "PingFang SC","Microsoft YaHei",sans-serif;letter-spacing:.28em}
+nav,footer,#season{font-family:"PingFang SC","Microsoft YaHei",sans-serif;font-weight:400}
+#sunset[aria-pressed=true],#music[aria-pressed=true]{color:#e1d0b3;border-color:#cabea8ab}
+aside,footer{right:var(--pad)}aside{top:var(--v)}footer,nav{bottom:var(--v)}nav{left:var(--pad)}
+.round,#season,nav>button,#list{background:#201f1966;border:1px solid #fff9e254;box-shadow:0 2px 12px #2118080b;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.round{width:44px;height:44px;border-radius:50%}
+.round:hover,nav>button:hover{background:#27251da3}
+#season{bottom:calc(var(--v) - 2px);left:50%;transform:translateX(-50%);border-radius:40px;padding:4px;gap:2px;font-size:14px}
+#season button{height:39px;padding:0 19px;border-radius:28px;white-space:nowrap}
+#season button[aria-pressed=true]{color:#442f1d;background:#efe9db}
+#season button[aria-pressed=true] svg{color:#907655}
+#snow[aria-pressed=true] svg{color:#567492!important}
+#season button:hover:not([aria-pressed=true]){background:#ffffff22}
+nav>button{border-radius:30px;height:44px;font-size:14px;gap:12px;padding:0 16px}
+#arrow{width:14px;margin-left:5px;transition:transform .3s}
+nav>button[aria-expanded=true] #arrow{transform:rotate(180deg)}
+#list{position:absolute;bottom:57px;width:min(414px,91vw);max-height:68vh;overflow:auto;grid-template-columns:repeat(2,1fr);display:grid;border-radius:18px;padding:7px;background:#211d16ad}
+#list[hidden]{display:none}
+#list button{padding:10px 9px;font-size:clamp(11px,2.9vw,14px);justify-content:flex-start;white-space:nowrap;border-radius:12px}
+#list button:hover{background:#ffffff21}
+#list button[aria-current=true]{color:#e2cfab}
+#list span{font:11px Georgia;opacity:.68;margin-right:1px}
+#music[aria-pressed=true] path{animation:beat .84s ease-in-out infinite alternate;transform-origin:center}
+#music path:nth-child(2){animation-delay:-.46s}#music path:nth-child(3){animation-delay:-.66s}#music path:nth-child(4){animation-delay:-.24s}
+@keyframes beat{from{transform:scaleY(.45)}to{transform:scaleY(1.15)}}
+@media(max-width:680px){
+ :root{--pad:16px;--v:max(24px,env(safe-area-inset-bottom))}
+ .round{height:38px;width:38px}aside,footer{gap:7px}svg{width:19px;height:19px}h1{font-size:30px}header{gap:6px}header div{padding-left:9px;gap:3px}header b{font-size:9px}header small{font-size:8px}
+ #season{font-size:13px;padding:3px;bottom:var(--v)}#season button{padding:0 10px;gap:5px;height:32px}
+ nav>button{padding:0;width:38px;height:38px}#current,#arrow{display:none}
+}
+@media(max-width:370px){footer{flex-direction:column-reverse}}
+#search{grid-column:1/-1;width:100%;border:0;background:transparent;color:#fff8ee;font:inherit;font-size:13px;letter-spacing:.08em;border-bottom:1px solid #fff3;padding:10px 11px 12px;outline:none;margin-bottom:4px}
+#search::placeholder{color:#fff9}
+#list button[hidden]{display:none}
+#current{max-width:12em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#list button{overflow:hidden;text-overflow:ellipsis;display:block;text-align:left;letter-spacing:.046em}
+#list button span{display:inline-block;width:27px;font:11px "Helvetica Neue",sans-serif}
+#list{background:#19201dd9;scrollbar-width:thin;scrollbar-color:#ffffff33 transparent}
+@media(max-width:375px){header div{display:none}}
+
+body,nav,footer,#season,button,input,h1,header small,#list button {font-family:"Kaiti SC",STKaiti,KaiTi,"FangSong",serif}
+header small{font-size:13px;letter-spacing:.18em}
+#walk[aria-pressed=true],#tour[aria-pressed=true]{background:#fbf1da;color:#432e20}
+#pad,#walkHint{display:none}
+.walking #pad{display:block;position:fixed;bottom:calc(var(--v) + 78px);left:var(--pad);width:91px;height:91px;border-radius:50%;border:1px solid #fffa;background:#161b1952;touch-action:none;z-index:2;backdrop-filter:blur(6px)}
+#nub{display:block;position:absolute;top:29px;left:29px;width:31px;height:31px;border-radius:50%;background:#fff6dcd9;box-shadow:0 2px 8px #0002}
+.walking #walkHint{display:block;position:fixed;top:16%;width:100%;text-align:center;color:#fff;pointer-events:none;text-shadow:0 1px 4px #000,0 1px 12px #000;animation:fade 6s forwards}
+.touring #pad,.touring #walkHint{display:none}
+@keyframes fade{0%,70%{opacity:1}100%{opacity:0}}
+#tour{border-radius:42px;padding:0 14px;width:auto}
+#current{max-width:10em}
+@media(max-width:940px){#tourText{display:none}#tour{width:44px;padding:0}footer{gap:6px}#current{max-width:6em}}
+@media(max-width:740px){footer{display:grid;grid-template-columns:38px 38px;gap:6px}#tour{width:38px;height:38px}#tour,#walk{grid-row:1}#walkHint{font-size:13px}header small{font-size:10px}}
+@media(max-width:389px){#season button{padding:0 6px}#season{left:44%}}
+#nearby{pointer-events:none;position:fixed;z-index:1;bottom:calc(var(--v) + 69px);left:50%;max-width:90vw;width:max-content;transform:translate(-50%,5px);text-align:center;font-size:clamp(15px,1.46vw,22px);letter-spacing:.16em;color:#f0ede6;opacity:0;transition:opacity .3s,transform .6s;text-shadow:0 1px 5px #111,0 0 18px #201b18;background:radial-gradient(ellipse closest-side,#221f1b8a,transparent);padding:22px 4em}
+#nearby:after{content:"";display:block;width:38px;height:1px;background:linear-gradient(90deg,transparent,#d7c6aa,transparent);margin:7px auto 0}
+#nearby.on{opacity:1;transform:translate(-50%,0)}
+#credits{position:fixed;bottom:5px;left:50%;transform:translateX(-50%);font:10px Georgia,serif;color:#eeeae2;text-shadow:0 1px 3px #292929;white-space:nowrap;z-index:2}#credits a{color:inherit;text-decoration:none}
+@media(max-width:740px){#nearby{padding:16px 1.1em;bottom:calc(var(--v) + 137px)}}
+#veil{position:fixed;inset:0;z-index:1;pointer-events:none;background:#1e211f;opacity:0}
+#film[aria-pressed=true],#playbar [aria-pressed=true]{color:#44362c;background:#efe9db}
+#playbar{position:fixed;z-index:2;right:var(--pad);top:calc(var(--v) + 55px);display:none;align-items:center;background:#20221fb3;backdrop-filter:blur(16px);border:1px solid #fff4;border-radius:30px;padding:3px;gap:2px}
+#playbar button{font-size:14px;padding:0 14px;border-radius:25px;height:33px}
+#playbar #speed{font:15px Georgia,serif;letter-spacing:.01em;min-width:65px}
+.walking #playbar,.filming #playbar{display:flex}
+body:not(.filming) #playbar .take{display:none}
+.filming #speed{border-left:1px solid #fff3;border-radius:0 25px 25px 0}
+.filming header,.filming nav,.filming footer,.filming #season,.filming aside,.filming #playbar{transition:opacity .55s}
+.filming.quiet :is(header,nav,footer,#season,aside,#playbar){opacity:0}
+.filming.quiet :is(nav,footer,#season,aside,#playbar):has(:focus-visible){opacity:1}
+@media(max-width:480px){aside{gap:5px}header div{display:none}#playbar{top:calc(var(--v) + 47px)}}
+</style>
+</head>
+<body>
+<div id="nearby" role="status"></div>
+<div id="credits" hidden><a href="https://github.com/changzhuo0200/nnu-suiyuan" target="_blank" rel="noopener">@changzhuo0200</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> · <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">AWS Terrain Tiles</a></div>
+<header><h1>随园</h1><div><b>SUIYUAN</b><small>南京师范大学</small></div></header>
+<div id="veil"></div>
+<div id="playbar">
+<button class="take" id="fixed" aria-pressed="false" title="同一机位看秋雪交替">定机位</button>
+<button class="take" id="dolly" aria-pressed="false" title="环游随园">运镜</button>
+<button id="speed" title="切换速度" aria-label="播放速度">1×</button>
+</div>
+<aside>
+<button id="film" class="round" title="两季展示" aria-label="两季展示" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="14" height="12" rx="3"/><path d="m16 10 5-3v10l-5-3Z"/></svg></button>
+<button id="sunset" class="round" title="切换暮色" aria-label="切换暮色" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2 16h20M4 20h16M6 16a6 6 0 0 1 12 0M12 3v3M3 7l2 2m16-2-2 2"/></svg></button>
+<button id="music" class="round" title="开启音乐" aria-label="背景音乐" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 10v4"/><path d="M7.5 6v12"/><path d="M12 3v18"/><path d="M16.5 8v8"/><path d="M21 10v4"/></svg></button>
+<button id="full" class="round" title="全屏" aria-label="全屏"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
+</aside>
+<nav><button id="view" title="游览校园" aria-label="选择校园视角" aria-expanded="false" aria-controls="list"><svg viewBox="0 0 24 24"><path d="m2 6 6.5-3 7 3L22 3v15l-6.5 3-7-3L2 21zM8.5 3v15m7-12v15"/></svg><span id="current">大草坪</span><svg id="arrow" viewBox="0 0 16 16"><path d="m3 10 5-5 5 5"/></svg></button><div id="list" hidden><input id="search" type="search" autocomplete="off" placeholder="查找楼号或地点" aria-label="查找楼号或地点"></div></nav>
+<div id="season">
+<button id="fall" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M12 17C11 12 6 14 2 10 1 7 5 2 10 3l2 5 1-5c4-2 10 3 9 7-3 3-8 2-10 7Zm0 0c.2 2 1 3 2 5M6 7l6 10 5-10"/></svg>深秋</button>
+<button id="snow" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 1v22M2.5 6.5l19 11m-19 0 19-11M9 3l3 3 3-3m-6 18 3-3 3 3M3 10l4-1-1-4m12 14-1-4 4-1M6 19l1-4-4-1M21 10l-4-1 1-4"/></svg>初雪</button>
+</div>
+<div id="pad" aria-label="拖动摇杆移动"><i id="nub"></i></div>
+<div id="walkHint">拖动环顾　摇杆或 WASD 行走　F 退出</div>
+<footer>
+<button class="round" id="walk" title="步行探索" aria-label="步行探索" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="14" cy="4" r="2"/><path d="M6 13l1-4 5-2 2 5 4 2M12 7l-2 8 5 2 2 5M10 15l-1 4-4 3"/></svg></button>
+<button class="round" id="tour" title="从一号门出发" aria-label="自动导览" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M6 19h11a3.5 3.5 0 0 0 0-7H7a3.5 3.5 0 0 1 0-7h10m-3-3 3 3-3 3"/><circle cx="4" cy="19" r="2"/></svg><span id="tourText">导览</span></button>
+<button id="grow" class="round" title="重播生长" aria-label="重播生长"><svg viewBox="0 0 24 24"><path d="M4 9a8.6 8.6 0 1 1 .3 7M4 4v5h5M11 16c-2-4 0-7 6-8 0 5-1 8-6 8Zm-2 2 5-6"/></svg></button>
+<button id="reset" class="round" title="回到初始视角" aria-label="回到初始视角"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.3"/><path d="m16.5 7.5-2.8 6.2-6.2 2.8 2.8-6.2z"/><path d="m16.5 7.5-2.8 6.2-3.4-3.4z" fill="currentColor"/></svg></button>
+</footer>
+<script>/*bundle*/</script>
+</body>
+</html>

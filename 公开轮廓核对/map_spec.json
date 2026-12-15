@@ -1,0 +1,70 @@
+{
+  "schema_version": "1.2",
+  "template": "map-list",
+  "title": "随园 · 公开轮廓",
+  "locale": "zh-CN",
+  "layers": [
+    {
+      "id": "campus",
+      "name": "campus",
+      "required": true,
+      "visible": true,
+      "source": {
+        "path": "data/campus.geojson"
+      },
+      "style": {
+        "mode": "categorical",
+        "color_field": "kind",
+        "categories": {
+          "地块": "#68867d",
+          "建筑": "#af8963"
+        },
+        "method": "quantile",
+        "classes": 5,
+        "missing_color": "#9ca3af",
+        "missing_label": "未分类"
+      },
+      "id_field": "osm_id",
+      "label_field": "name",
+      "tooltip_fields": [
+        "name",
+        "kind"
+      ],
+      "popup_fields": [
+        "name",
+        "kind"
+      ],
+      "search_fields": [
+        "name"
+      ],
+      "filter_fields": [
+        "kind"
+      ],
+      "card_fields": [
+        "name",
+        "kind"
+      ],
+      "sort_fields": [
+        "name"
+      ],
+      "simplify": "none",
+      "source_note": "© OpenStreetMap contributors · ODbL 1.0 · https://www.openstreetmap.org/copyright",
+      "field_labels": {
+        "name": "名称",
+        "kind": "类型"
+      }
+    }
+  ],
+  "basemaps": [],
+  "primary_layer": "campus",
+  "list": {
+    "collapsible": true,
+    "batch_size": 200,
+    "summary_fields": [
+      "name",
+      "kind"
+    ],
+    "default_sort": "name",
+    "summary_update_with_filter": true
+  }
+}
