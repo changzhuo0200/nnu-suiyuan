@@ -89,7 +89,10 @@ const views=[
  ['文苑 · 坡道',[6,123,-120],[5,1,-135]],
  ['校训石 · 灯影',[.24,2.18,73],[0,4,-12]],
  ['德风园 · 檐上',[13,46,-5],[1,0,-45]],
- ['银杏树下',[14.45,2.3,60],[0,6.1,-5]]
+ ['银杏树下',[14.45,2.3,60],[0,6.1,-5]],
+ ['梧桐 · 灯火',[.86,15.49,174.11],[-.1,7.39,126.11],{night:1,winter:0,fov:50}],
+ ['林荫 · 秋径',[.04,6.35,134.27],[.07,2.21,86.27],{night:0,winter:0,fov:51}],
+ ['校训 · 初雪',[-.75,10.3,79.4],[-.3,3.53,31.4],{night:0,winter:1,fov:48}]
 ]
 for(const [,eye,look] of views){
  eye[1]+=height(eye[0],eye[2]);look[1]+=height(look[0],look[2])
@@ -104,6 +107,11 @@ function move(i){
  walk.leave()
  menu(false)
  active=i
+ const lighting=views[i][3]
+ if(lighting){
+  if(night!==lighting.night)$('sunset').click()
+  if(season!==lighting.winter)change(lighting.winter)
+ }
  $('current').textContent=views[i][0]
  Array.from($('list').querySelectorAll('button')).forEach((b,j)=>b.setAttribute('aria-current',j===i))
  let from=camera.position.clone(),to=new V(...views[i][1]),start=controls.target.clone(),end=new V(...views[i][2])
@@ -236,7 +244,7 @@ function frame(t){
  if(walk.active||movie.active)pilot.sync()
  if(verify)checkEye(camera.position)
  const high=smooth((camera.position.y-26)/132)
- camera.fov=walk.active?(camera.aspect<1?78:64):((active===27||active===28?57:active===8?67:active===18?62:active===17||active===20?52:43)+Math.max(0,1.1-camera.aspect)*25)*(1-high)+high*54
+ camera.fov=walk.active?(camera.aspect<1?78:64):((active===27||active===28?57:active===8?67:active===18?62:active===17||active===20?52:views[active]?.[3]?.fov??43)+Math.max(0,1.1-camera.aspect)*25)*(1-high)+high*54
  camera.near=walk.active?.095:Math.max(.28,camera.position.y*.014);camera.far=Math.max(1100,camera.position.y*2+450);camera.updateProjectionMatrix()
  camera.updateMatrixWorld()
  const g=growth.value=Math.min(1,(now-bornAt)/(bornAt?5.8:3.85))

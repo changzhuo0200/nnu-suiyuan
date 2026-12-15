@@ -3,7 +3,8 @@ import {build} from 'esbuild'
 import fs from 'node:fs'
 import {pathToFileURL} from 'node:url'
 const [task='proof',scale='1',...args]=process.argv.slice(2)
-const read=file=>fs.readFileSync(file,'utf8'),dir='film/work/',file=dir+'screen.html'
+const tall=process.env.PORTRAIT==='1'
+const read=file=>fs.readFileSync(file,'utf8'),dir='film/work/',file=dir+(tall?'vertical':'screen')+'.html'
 fs.mkdirSync(dir,{recursive:true})
 const main=read('src/main.js').split('function frame(t)')[0]
  .replace(/renderer.setPixelRatio\(.*?;renderer.setSize/,'renderer.setPixelRatio(devicePixelRatio);renderer.setSize')
@@ -13,13 +14,14 @@ const html=read('src/template.html')
 fs.writeFileSync(file,html.replace('/*bundle*/',()=>result.outputFiles[0].text.replaceAll('</script','<\\/script')))
 const browser=await chromium.launch({channel:'chrome',headless:true})
 try{
- const p=await browser.newPage({viewport:{width:1280,height:720},deviceScaleFactor:+scale})
+ const p=await browser.newPage({viewport:tall?{width:720,height:1280}:{width:1280,height:720},deviceScaleFactor:+scale})
  p.on('pageerror',e=>console.log('ERROR',e.message))
  p.on('console',m=>console.log(m.text().slice(0,300)))
  await p.goto(pathToFileURL(process.cwd()+'/'+file).href)
  await p.waitForFunction(()=>window.exposeFrame!==undefined)
  await p.addStyleTag({content:'html,body{background:transparent}canvas{visibility:hidden}*{transition:none!important;animation:none!important}#current{min-width:73px;text-align:center} nav>button,.round,#season{background:#201f1984}'})
  await p.evaluate(()=>document.fonts.ready)
+ if(tall)await p.addStyleTag({content:'footer{display:flex;gap:12px}#tour,#walk,#grow,#reset{width:44px}#signature{bottom:25px;font-size:11px}#current{max-width:8em}'})
  const hud=[]
  for(let k=0;k<4;k++){
   await p.evaluate(k=>{
@@ -43,7 +45,7 @@ try{
  }else if(task==='proof'){
   for(const t of (args.length?args.map(Number):[0,4.8,9,10,14.9,15,18.8,20.3,22.5,24,27,30,32,34.93,35,38,40,41.85,43.3,44.75,46.8,48.4,50.5,52.5,56.5,59.967])){
    let data=await p.evaluate(t=>still(t),t)
-   fs.writeFileSync(dir+'shot'+t+'.jpg',Buffer.from(data,'base64'))
+   fs.writeFileSync(dir+(tall?'vert':'shot')+t+'.jpg',Buffer.from(data,'base64'))
   }
  }else{
   const name=dir+task+'.264'

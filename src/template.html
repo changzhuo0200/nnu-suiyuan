@@ -91,11 +91,15 @@ body:not(.filming) #playbar .take{display:none}
 .filming.quiet :is(header,nav,footer,#season,aside,#playbar){opacity:0}
 .filming.quiet :is(nav,footer,#season,aside,#playbar):has(:focus-visible){opacity:1}
 @media(max-width:480px){aside{gap:5px}header div{display:none}#playbar{top:calc(var(--v) + 47px)}}
+
+#signature{position:fixed;right:var(--pad);bottom:max(8px,env(safe-area-inset-bottom));color:#fff9edaa;font:9px/1.2 Georgia,serif;letter-spacing:.045em;text-shadow:0 1px 3px #15130ee0;pointer-events:none;user-select:none;z-index:3}
+@media(max-width:680px){#signature{font-size:8px;bottom:calc(var(--v) + 94px);right:14px}#credits{font-size:9px}}
 </style>
 </head>
 <body>
 <div id="nearby" role="status"></div>
-<div id="credits" hidden><a href="https://github.com/changzhuo0200/nnu-suiyuan" target="_blank" rel="noopener">@changzhuo0200</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> · <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">AWS Terrain Tiles</a></div>
+<div id="signature">@changzhuo0200</div>
+<div id="credits" hidden><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> · <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">AWS Terrain Tiles</a></div>
 <header><h1>随园</h1><div><b>SUIYUAN</b><small>南京师范大学</small></div></header>
 <div id="veil"></div>
 <div id="playbar">

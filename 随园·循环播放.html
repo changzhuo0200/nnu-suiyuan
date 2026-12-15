@@ -9,13 +9,18 @@ video{outline:0}
 </style></head>
 <body>
 <video playsinline loop autoplay muted controls preload="auto" aria-label="随园 · 秋去雪来，有声循环影片">
- <source src="南师随园·秋去雪来-4K.mp4" type="video/mp4">
- <source src="南师随园·秋去雪来-1080p.mp4" type="video/mp4">
- <source src="docs/film.mp4" type="video/mp4">
 </video>
 <script>
 const v=document.querySelector('video')
-if(location.protocol!=='file:')v.src='docs/film.mp4'
+const layout=new URLSearchParams(location.search).get('layout')
+const portrait=layout==='portrait'||(layout!=='wide'&&matchMedia('(orientation: portrait)').matches)
+const master='南师随园·秋去雪来'+(portrait?'-竖版':'')
+const preview=portrait?'docs/portrait.mp4':'docs/film.mp4'
+const sources=location.protocol==='file:'?[master+'-4K.mp4',master+'-1080p.mp4',preview]:[preview]
+for(const src of sources){
+ const source=document.createElement('source')
+ source.src=src;source.type='video/mp4';v.append(source)
+}
 document.addEventListener('keydown',e=>{
  if(e.altKey||e.ctrlKey||e.metaKey)return
  if(e.code==='KeyM')v.muted=!v.muted

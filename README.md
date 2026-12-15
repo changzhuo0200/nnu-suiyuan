@@ -1,6 +1,6 @@
 # 南师随园 · 秋去雪来
 
-[进入三维校园](https://changzhuo0200.github.io/nnu-suiyuan/)　·　[95 秒循环短片](https://changzhuo0200.github.io/nnu-suiyuan/随园·循环播放.html)　·　[查找楼栋](https://changzhuo0200.github.io/nnu-suiyuan/平面核对.html)　·　[下载源码与离线版](https://github.com/changzhuo0200/nnu-suiyuan/archive/refs/heads/main.zip)
+[进入三维校园](https://changzhuo0200.github.io/nnu-suiyuan/)　·　[横版短片](https://changzhuo0200.github.io/nnu-suiyuan/随园·循环播放.html?layout=wide)　·　[竖版短片](https://changzhuo0200.github.io/nnu-suiyuan/随园·循环播放.html?layout=portrait)　·　[查找楼栋](https://changzhuo0200.github.io/nnu-suiyuan/平面核对.html)　·　[下载源码与离线版](https://github.com/changzhuo0200/nnu-suiyuan/archive/refs/heads/main.zip)
 
 [![南师随园，秋去雪来](docs/cover.jpg)](https://changzhuo0200.github.io/nnu-suiyuan/)
 
@@ -9,6 +9,8 @@
 | [校训石 · 灯影](https://changzhuo0200.github.io/nnu-suiyuan/#view=44) | [德风园 · 檐上](https://changzhuo0200.github.io/nnu-suiyuan/#view=45) | [银杏树下](https://changzhuo0200.github.io/nnu-suiyuan/#view=46) |
 |---|---|---|
 | ![雪夜的校训石](docs/view13.jpg) | ![从屋檐俯看池塘](docs/view14.jpg) | ![银杏下望向100号楼](docs/view15.jpg) |
+
+影片开场沿一号门到大草坪连续飞行 15 秒。可在网页中停留于 [梧桐灯火](https://changzhuo0200.github.io/nnu-suiyuan/#view=47)、[林荫秋径](https://changzhuo0200.github.io/nnu-suiyuan/#view=48) 或 [校训初雪](https://changzhuo0200.github.io/nnu-suiyuan/#view=49)。这三个机位自带光照和季节预设，落位后仍可手动调整。
 
 ## 离线体验
 
@@ -42,7 +44,7 @@
 
 ## 漫游
 
-- 左下角可选 47 个视角，输入楼号或名称可搜索更多位置。全景中点选校园可以飞到附近。右下角指南针返回大草坪。
+- 左下角可选 50 个视角，输入楼号或名称可搜索更多位置。全景中点选校园可以飞到附近。右下角指南针返回大草坪。
 - 拖动旋转，右键拖动平移，滚轮向指针所在位置靠近，双击聚焦。触屏可单指旋转、双指缩放或平移。
 - 轻扫落叶或枝叶，试试不同方向与速度。在德风园点水面看涟漪，点草坪惊起鸟群，点建筑立面改变附近窗光。
 - 底部切换深秋和初雪。右上角可切换暮色、音乐和全屏。环绕时用左右键选择地点，Home 复位，S 换季，R 重播生长，M 控制音乐。

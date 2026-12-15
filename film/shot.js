@@ -1,12 +1,12 @@
 import {track} from '../film/track.js'
-const screens=[[0,0,169,102],[0,0,-3,112],[-25,0,-156,503]]
+const screens=[[0,0,169,102],[0,0,-3,112],[-25,0,-156,503],[0,0,106,167]]
 let prev=-1
 growth.value=1
 for(const {g} of groups)g.scale.y=1
 growTrees(1)
 birds.fly(46.95,new V(5,0,24),1.8)
 window.exposeFrame=(s,overrides)=>{
- const {eye,aim,up,clock,shadow,w,d,fov,tag,name}={...track(s),...overrides}
+ const {eye,aim,up,clock,shadow,w,d,fov,tag,name}={...track(s,innerHeight>innerWidth),...overrides}
  time.value=clock
  camera.position.fromArray(eye);camera.up.fromArray(up);controls.target.fromArray(aim);camera.lookAt(controls.target)
  camera.fov=fov;camera.near=Math.max(.27,eye[1]*.017);camera.far=1700;camera.updateProjectionMatrix();camera.updateMatrixWorld()
@@ -29,7 +29,7 @@ window.exposeFrame=(s,overrides)=>{
  for(const label of tag){
   const [,u,v]=places[label.id], [x,z]=map(u,v)
   const p=new V(x,label.h,z).project(camera)
-  label.x=(1+p.x)*640;label.y=(1-p.y)*360
+  label.x=(1+p.x)*innerWidth/2;label.y=(1-p.y)*innerHeight/2
  }
  return {tag,name,w,d,high:eye[1]>113}
 }

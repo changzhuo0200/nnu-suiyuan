@@ -1,5 +1,7 @@
 const hud=[],scale=devicePixelRatio,base=document.querySelector('canvas'),output=document.createElement('canvas')
-output.width=1280*scale;output.height=720*scale
+const tall=innerHeight>innerWidth,W=innerWidth,H=innerHeight
+output.width=W*scale;output.height=H*scale
+const box=document.getElementById('current').getBoundingClientRect()
 const ctx=output.getContext('2d',{alpha:false})
 const font='"Kaiti SC",STKaiti,KaiTi,"FangSong",serif'
 window.setup=async images=>{
@@ -14,19 +16,19 @@ function compose(t){
  ctx.drawImage(hud[Number(w>.45)+2*Number(d>.55)],0,0)
  ctx.save();ctx.scale(scale,scale)
  ctx.textAlign='center';ctx.textBaseline='middle'
- ctx.font='15px '+font;ctx.fillStyle='#f5f1e9';ctx.fillText(name,131,663)
+ ctx.font='15px '+font;ctx.fillStyle='#f5f1e9';ctx.fillText(name,box.x+box.width/2,box.y+box.height/2,box.width)
  if(high){
   ctx.shadowColor='#15171b';ctx.shadowBlur=2*scale
   ctx.font='10px Georgia,serif'
-  ctx.fillText('© OpenStreetMap contributors · AWS Terrain Tiles',640,708)
+  ctx.fillText('© OpenStreetMap contributors · AWS Terrain Tiles',W/2,H-12)
  }
  for(const {strength,label,x,y,offset,dy} of tag){
   const a=x+offset,b=y+dy,dir=Math.sign(dy)
   ctx.save()
-  ctx.globalAlpha=strength*Math.max(0,Math.min(1,(b-32)/45,(612-b)/30,(a-68)/60,(1212-a)/60))
+  ctx.globalAlpha=strength*Math.max(0,Math.min(1,(b-32)/45,(H-108-b)/30,(a-66)/42,(W-66-a)/42))
   ctx.font='16px '+font;ctx.letterSpacing='1px'
   const len=ctx.measureText(label).width+26
-  if(a-len/2<308||a+len/2>975)ctx.globalAlpha*=Math.max(0,Math.min(1,(b-105)/22))
+  if(a-len/2<308||a+len/2>W-305)ctx.globalAlpha*=Math.max(0,Math.min(1,(b-105)/22))
   ctx.lineWidth=1;ctx.shadowBlur=3*scale;ctx.shadowColor='#2219088c'
   ctx.strokeStyle='#fff9e7';ctx.fillStyle='#fff9e7'
   ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(a,b-dir*13);ctx.stroke()
@@ -60,7 +62,7 @@ window.exportMovie=async(start=0,end=2850)=>{
   if(failure)throw Error(failure)
   compose(i/30)
   const frame=new VideoFrame(output,{timestamp:Math.round((i-start)*1e6/30),duration:33333})
-  encoder.encode(frame,{keyFrame:i%60===0||[300,450,600,825,900,1275,1425,1575,1725].includes(i)})
+  encoder.encode(frame,{keyFrame:i%60===0||[450,600,825,900,1275,1425,1575,1725].includes(i)})
   frame.close()
   while(encoder.encodeQueueSize>2&&!failure)await new Promise(r=>setTimeout(r,3))
   if((i-start)%90===89){
