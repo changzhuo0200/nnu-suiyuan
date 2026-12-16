@@ -16,12 +16,21 @@ export function texture(w,h,paint){
 export const noise=texture(512,512,(ctx,w,h)=>{
  for(let n=4;n<=w;n*=2){
   let s=document.createElement('canvas');s.width=s.height=n;let g=s.getContext('2d')
-  for(let i=0;i<n*n;i++){let k=rand(0,255)|0;g.fillStyle='rgb('+k+','+k+','+k+')';g.fillRect(i%n,i/n|0,1,1)}
+  // Keep the original row-major RNG sequence, one draw per texel.
+  const pixels=g.createImageData(n,n),data=pixels.data
+  for(let i=0;i<data.length;i+=4){
+   data[i]=data[i+1]=data[i+2]=rand(0,255)|0
+   data[i+3]=255
+  }
+  g.putImageData(pixels,0,0)
   ctx.globalAlpha=n===4?1:n===512?.38:.23;ctx.drawImage(s,0,0,w,h)
  }
 })
+const materials=new Map()
 export function surface(kind){
+ if(materials.has(kind))return materials.get(kind)
  const mat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
+ mat.userData.building=['architecture','facade','masonry'].includes(kind)
  mat.customProgramCacheKey=()=>kind
  mat.onBeforeCompile=s=>{
  Object.assign(s.uniforms,{winter,glow,litAt,dusk,noiseTex:{value:noise}})
@@ -75,26 +84,30 @@ export function surface(kind){
  `}
  diffuseColor.rgb=mix(col,vec3(.89,.92,.96)*(1.+n*.35),clamp(snow,0.,1.));
  `)
- if(kind==='architecture'||kind==='facade')s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',`
- if (vColor.r<.083 && vColor.g<.098 && vColor.b>=vColor.r*.89 && vColor.g>vColor.r*.85 && vColor.r>.018 && vColor.b-vColor.g<.027 && up<.03 && p.y>1.2 && p.y<29.){
-  vec3 R=reflect(normalize(p-cameraPosition),normalize(norm));
-  float light=texture2D(noiseTex,R.xy*.62+R.yz*.37).r;
-  float value=clamp(1.1+R.y*.94,0.,1.);
-  float pane=fract(sin(dot(floor(vec2((p.x+p.z)/3.5,p.y/4.6)),vec2(7.1,4.32)))*333.3);
-  float fresnel=pow(1.-abs(dot(normalize(p-cameraPosition),normalize(norm))),4.);
-  vec3 reflected=mix(vec3(.022,.032,.018),vec3(.09,.138,.184),smoothstep(.29,.77,R.y+light));
-  outgoingLight+=reflected*(.22+fresnel*.89)*value*(1.-.68*dusk);
-  outgoingLight+=vec3(.87,.42,.11)*max(dusk*1.68,max(glow*(1.-smoothstep(2.,11.,distance(p,litAt))),winter*.46))*(.16+smoothstep(.47,.63,pane))*(1.-.48*value);
+ if(kind==='architecture'||kind==='facade'){
+  s.vertexShader='attribute float glazing; varying float paneMask;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n paneMask=glazing;')
+  s.fragmentShader='varying float paneMask;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+  if (paneMask>.5 && up<.03 && p.y>1.2 && p.y<60.){
+   vec3 R=reflect(normalize(p-cameraPosition),normalize(norm));
+   float light=texture2D(noiseTex,R.xy*.62+R.yz*.37).r;
+   float value=clamp(1.1+R.y*.94,0.,1.);
+   float pane=fract(sin(dot(floor(vec2((p.x+p.z)/3.5,p.y/4.6)),vec2(7.1,4.32)))*333.3);
+   float fresnel=pow(1.-abs(dot(normalize(p-cameraPosition),normalize(norm))),4.);
+   vec3 reflected=mix(vec3(.022,.032,.018),vec3(.09,.138,.184),smoothstep(.29,.77,R.y+light));
+   outgoingLight+=reflected*(.22+fresnel*.89)*value*(1.-.68*dusk);
+   outgoingLight+=vec3(.87,.42,.11)*max(dusk*1.68,max(glow*(1.-smoothstep(2.,11.,distance(p,litAt))),winter*.46))*(.16+smoothstep(.47,.63,pane))*(1.-.48*value);
+  }
+  #include <opaque_fragment>`)
  }
- #include <opaque_fragment>`)
  s.fragmentShader=s.fragmentShader.replace('#include <fog_fragment>',`#include <fog_fragment>
  float mist=smoothstep(325.,481.,length((wp.xz+vec2(30.,170.))*vec2(1.64,1.)))*smoothstep(28.,117.,cameraPosition.y);
  gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,mist*.98);
  `)
  }
+ materials.set(kind,mat)
  return mat
 }
-const cube=new T.BoxGeometry(), ball=new T.IcosahedronGeometry(1,0)
+const cube=new T.BoxGeometry(), ball=new T.IcosahedronGeometry(1,0),smoothBall=new T.SphereGeometry(1,10,8)
 const mat4=new T.Matrix4(),v=new V(),q=new T.Quaternion(),axis=new V(0,1,0)
 const cylinders=new Map()
 export class Batch{
@@ -113,11 +126,20 @@ export class Batch{
  box(x,y,z,w,h,d,color,rot=0,shade=0){
   this.geom(cube,mat4.compose(new V(x,y,z),q.setFromAxisAngle(axis,rot),new V(w,h,d)),color,shade)
  }
- blob(x,y,z,w,h,d,color){
-  this.geom(ball,mat4.compose(new V(x,y,z),q.setFromAxisAngle(axis,rand(0,tau)),new V(w,h,d)),color,.45)
+ // Mark only glass, independently of the paint used for roofs and frames.
+ pane(x,y,z,w,h,d,color){
+  this.markGlass(cube.attributes.position.count)
+  this.box(x,y,z,w,h,d,color)
+ }
+ markGlass(count){
+  if(!this.panes)this.panes=[]
+  this.panes.push(this.pos.length/3,count)
+ }
+ blob(x,y,z,w,h,d,color,rounded=false){
+  this.geom(rounded?smoothBall:ball,mat4.compose(new V(x,y,z),q.setFromAxisAngle(axis,rand(0,tau)),new V(w,h,d)),color,.45)
  }
  pole(a,b,r,color,r2=r,n=8){
-  const dir=b.clone().sub(a),len=dir.length(),ratio=Math.round(r2/r*10)/10,key=n+'-'+ratio
+  const dir=b.clone().sub(a),len=dir.length(),ratio=Math.round(r2/r*50)/50,key=n+'-'+ratio
   if(!cylinders.has(key))cylinders.set(key,new T.CylinderGeometry(ratio,1,1,n,1,true))
   this.geom(cylinders.get(key),mat4.compose(a.clone().lerp(b,.5),q.setFromUnitVectors(axis,dir.normalize()),new V(r,len,r)),color)
  }
@@ -129,6 +151,12 @@ export class Batch{
  mesh(mat,parent=scene,cast=true){
   let g=new T.BufferGeometry()
   for(let [name,arr] of [['position',this.pos],['normal',this.norm],['color',this.col]])g.setAttribute(name,new T.Float32BufferAttribute(arr,3))
+  if(mat===materials.get('architecture')||mat===materials.get('facade')){
+   const mask=new Uint8Array(this.pos.length/3)
+   const panes=this.panes||[]
+   for(let i=0;i<panes.length;i+=2)mask.fill(1,panes[i],panes[i]+panes[i+1])
+   g.setAttribute('glazing',new T.BufferAttribute(mask,1))
+  }
   g.setIndex(this.idx)
   const o=new T.Mesh(g,mat);o.receiveShadow=true;o.castShadow=cast;parent.add(o)
   this.pos=this.norm=this.col=this.idx=null

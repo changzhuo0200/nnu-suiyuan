@@ -44,7 +44,7 @@ function bench(x,z){
 }
 function academy(u,v,w,d,floors,rotation,role,title){
  const [x,z]=map(u,v),color=({tian:0xd3d4d0,press:0xd6d8da,psych:0xd6d8da,south:0xdadbd9,old:0x797772,food:0xe9e1cd,dorm:pick([0xbd836c,0xc6a985,0xdaa67d]),gym:0xcdd3d4,lib:0xb09878})[role]||0xceaf8e
- if([337,360,557,840,875,924].includes(u))return district(u,x,z,w,d,floors,rotation)
+ if([337,360,557,840,875].includes(u)||u===924&&v===634)return district(u,v,x,z,w,d,floors,rotation)
  if(role==='link'){
   // The narrow bar meets both wall planes exactly, with its western stair core.
   const [nx,nz]=map(854,705),[sx]=map(855,810),start=sx+10,end=nx-9
@@ -57,7 +57,7 @@ function academy(u,v,w,d,floors,rotation,role,title){
    for(let j=1;j<7;j++){
     link.box(0,j*3.33,f*d/2,length,.21,.24,0x868e95)
     for(let i=-6;i<=6;i++){
-     link.box(i*2.96,j*3.33+1.72,f*(d/2+.071),2.44,1.42,.19,0x415864)
+     link.pane(i*2.96,j*3.33+1.72,f*(d/2+.071),2.44,1.42,.19,0x415864)
      link.box(i*2.96,j*3.33+1.72,f*(d/2+.18),.08,1.44,.05,0xe5e6e2)
     }
    }
@@ -66,7 +66,7 @@ function academy(u,v,w,d,floors,rotation,role,title){
   for(let f of [-1,1])link.box(0,H+.69,f*d/2,length,.45,.23,0xe4e4df)
   link.box(1,H*.5+1,-d*.53,8.6,H+2,3.3,0xd1d1ce)
   link.box(1,H+2,-d*.53,8.68,.34,3.4,0x4a5057)
-  for(let j=1;j<=6;j++)link.box(1,j*3.33+1.55,-d*.53-1.67,4.46,.58,.12,0x465563)
+  for(let j=1;j<=6;j++)link.pane(1,j*3.33+1.55,-d*.53-1.67,4.46,.58,.12,0x465563)
   link.mesh(surface('facade'),g)
   return
  }
@@ -82,12 +82,12 @@ function academy(u,v,w,d,floors,rotation,role,title){
   b.box(0,j*3.33+.36,s*d/2,w+.18,.18,.5,0x9d816a)
   for(let i=1.6;i<w-1;i+=3){
    if(special&&s>0)continue
-   b.box(i-w/2,j*3.33+1.94,s*d/2,1.88,1.96,.15,pick([0x37434b,0x505a5e,0x344249,0x565656]))
+   b.pane(i-w/2,j*3.33+1.94,s*d/2,1.88,1.96,.15,pick([0x37434b,0x505a5e,0x344249,0x565656]))
    b.box(i-w/2,j*3.33+1.94,s*(d/2+.09),.089,1.96,.09,0xc0b195)
   }
  }
  for(let s of [-1,1]){
-  for(let i=1.8;i<d-1.4;i+=3.5)for(let j=0;j<floors;j++)b.box(s*w/2,j*3.33+1.91,i-d/2,.13,1.91,1.57,0x47606a)
+  for(let i=1.8;i<d-1.4;i+=3.5)for(let j=0;j<floors;j++)b.pane(s*w/2,j*3.33+1.91,i-d/2,.13,1.91,1.57,0x47606a)
   if(role==='dorm')for(let j=1;j<floors;j++){
    b.box(0,j*3.33,s*(d/2+.41),w,.22,1.21,0xd2cabc)
    b.box(0,j*3.33+.72,s*(d/2+.92),w,.78,.12,0xb29376)
@@ -101,7 +101,7 @@ function academy(u,v,w,d,floors,rotation,role,title){
   b.box(0,1.56,front+.18,span+.42,3.25,.42,0x796653)
   for(let j=0;j<4;j++){
    const dx=span*(j-1.5)/4
-   b.box(dx,1.51,front+.43,span/4-.08,2.79,.115,0x2c3d44)
+   b.pane(dx,1.51,front+.43,span/4-.08,2.79,.115,0x2c3d44)
    b.box(dx,2.48,front+.501,span/4,.075,.06,0xad9277)
    b.box(dx+span/10,1.18,front+.536,.045,.62,.057,0xe0cda7)
   }
@@ -113,7 +113,7 @@ function academy(u,v,w,d,floors,rotation,role,title){
     b.pole(p(i,3.63),p(i+1,3.63),.074,0xd5cabc)
    }
    for(const s of [-1,1])b.pole(new V(3.8*s,0,front+1.66),new V(3.8*s,3.33,front+1.66),.2,0xd2c8b9)
-   for(let i=-4;i<=4;i++)b.box(i*1.74,5.21,front+.18,1.62,1.8,.17,0x465864)
+   for(let i=-4;i<=4;i++)b.pane(i*1.74,5.21,front+.18,1.62,1.8,.17,0x465864)
    b.box(0,4.23,front+.28,15.84,.15,.44,0xc5b9a1)
   }else b.box(0,3.22,front+.62,span+1.17,.24,1.75,0xc5b9a4)
  }
@@ -121,7 +121,7 @@ function academy(u,v,w,d,floors,rotation,role,title){
   for(let i=-2;i<=2;i++)b.box(i*2.4,h*.5,d/2+.44,.54,h,1,0xe8dabc)
   b.box(0,4.08,d/2+1.31,13.5,1.37,3.87,role==='lib'?0xc4b5a2:0xb6ada1)
   b.box(0,4.9,d/2+1.33,14,.29,4.16,0xd9cfad)
-  b.box(0,1.9,d/2+.16,8.9,3.8,.31,0x304350)
+  b.pane(0,1.9,d/2+.16,8.9,3.8,.31,0x304350)
   for(let f of [-1,1])b.box(f*5.3,1.93,d/2+2.64,.69,3.95,.68,0xd9cfad)
   if(role==='food'){
    const half=w/2+1,eave=h+1,top=eave+2.55
@@ -135,7 +135,7 @@ function academy(u,v,w,d,floors,rotation,role,title){
    }
   }
   for(let i=-4;i<=4;i++){
-   b.box(i*.92,1.75,d/2+.36,.84,3.17,.12,0x415353)
+   b.pane(i*.92,1.75,d/2+.36,.84,3.17,.12,0x415353)
    b.box(i*.92,2.74,d/2+.43,.92,.062,.06,0xa4a18d)
    b.box(i*.92+.39,1.46,d/2+.48,.035,.53,.12,0xd7c8a0)
   }
@@ -143,10 +143,10 @@ function academy(u,v,w,d,floors,rotation,role,title){
  }
  if(role==='lib'){
   b.box(0,h*.49,d/2+.9,18,h*.98,2,0xb3b2aa)
-  b.box(0,1.83,d/2+1.97,9,3.38,.16,0x2b404b)
+  b.pane(0,1.83,d/2+1.97,9,3.38,.16,0x2b404b)
   for(let i=-4;i<=4;i++)b.box(i*1.1,1.83,d/2+2.07,.057,3.38,.09,0xe2dbc0)
   b.box(0,2.73,d/2+2.08,9,.07,.08,0xccc9bf)
-  for(let j=2;j<floors;j++)for(let i=-3;i<=3;i++)b.box(i*2.2,1.7+j*3.33,d/2+1.95,1.74,2.23,.18,0x45606b)
+  for(let j=2;j<floors;j++)for(let i=-3;i<=3;i++)b.pane(i*2.2,1.7+j*3.33,d/2+1.95,1.74,2.23,.18,0x45606b)
   for(let f of [-1,1])b.box(f*10,h/2,d/2,3.1,h+.74,4,0xb29878)
  }
  if(role==='food'||role==='lib'){
@@ -226,24 +226,28 @@ function track(x,z){
  });t.colorSpace=T.SRGBColorSpace
  let o=new T.Mesh(new T.PlaneGeometry(89,148),new T.MeshLambertMaterial({map:t}));o.rotation.order="YXZ";o.rotation.y=-pi/2+north;o.rotation.x=-pi/2;o.position.set(x,height(x,z)+.05,z);o.receiveShadow=true;scene.add(o)
 }
+const courtPlane=new T.PlaneGeometry(16,31.5),courtMaterials=new Map()
 function court(u,v,num,small=false){
  const group=new T.Group(),b=new Batch()
  group.position.set(map(u,v)[0],height(...map(u,v))+.05,map(u,v)[1]);group.rotation.y=small?0:-pi/2+north;scene.add(group)
- const t=texture(512,1024,(g,w,h)=>{
-  g.fillStyle=small?'#3f796c':'#669b8d';g.fillRect(0,0,w,h)
-  g.lineWidth=3;g.strokeStyle=small?'#e7cc75':'#eee8ce';g.strokeRect(24,66,464,892)
-  g.strokeRect(24,512,464,1)
-  for(let y of [66,512,958]){
-   g.beginPath();g.arc(256,y,58,0,tau);g.stroke()
-   if(y===512)continue
-   let f=y===66?1:-1
-   g.fillStyle=small?'#ac5c42':'#629486';g.fillRect(178,y,156,182*f);g.strokeRect(178,y,156,182*f)
-   g.beginPath();g.arc(256,y+f*52,209,0,pi,f===-1);g.stroke()
-  }
- });t.colorSpace=T.SRGBColorSpace;t.anisotropy=8
+ if(!courtMaterials.has(small)){
+  const t=texture(512,1024,(g,w,h)=>{
+   g.fillStyle=small?'#3f796c':'#669b8d';g.fillRect(0,0,w,h)
+   g.lineWidth=3;g.strokeStyle=small?'#e7cc75':'#eee8ce';g.strokeRect(24,66,464,892)
+   g.strokeRect(24,512,464,1)
+   for(let y of [66,512,958]){
+    g.beginPath();g.arc(256,y,58,0,tau);g.stroke()
+    if(y===512)continue
+    let f=y===66?1:-1
+    g.fillStyle=small?'#ac5c42':'#629486';g.fillRect(178,y,156,182*f);g.strokeRect(178,y,156,182*f)
+    g.beginPath();g.arc(256,y+f*52,209,0,pi,f===-1);g.stroke()
+   }
+  });t.colorSpace=T.SRGBColorSpace;t.anisotropy=8
+  courtMaterials.set(small,new T.MeshLambertMaterial({map:t}))
+ }
  for(let i=0;i<num;i++){
   let x=(i-(num-1)/2)*16.1
-  const plane=new T.Mesh(new T.PlaneGeometry(16,31.5),new T.MeshLambertMaterial({map:t}))
+  const plane=new T.Mesh(courtPlane,courtMaterials.get(small))
   plane.rotation.x=-pi/2;plane.position.set(x,.01,0);plane.receiveShadow=true;group.add(plane)
   for(let f of [-1,1]){
    b.box(x,1.61,f*15.3,.27,3.31,.37,0x215547)
@@ -601,7 +605,10 @@ export function buildGrounds(){
  evenings()
 }
 import {dusk} from './world.js'
+export const lampGroup=new T.Group()
 function evenings(){
+ scene.add(lampGroup)
+ const offset=new V()
  const textureMap=texture(128,128,c=>{
   let g=c.createRadialGradient(64,64,0,64,64,64)
   for(const [at,a] of [[0,1],[.056,1],[.107,.64],[.28,.21],[.63,.05],[1,0]])g.addColorStop(at,'rgba(255,218,127,'+a+')')
@@ -610,20 +617,21 @@ function evenings(){
  const mat=new T.SpriteMaterial({map:textureMap,color:0xffbc62,blending:T.AdditiveBlending,depthWrite:false,transparent:true})
  mat.onBeforeCompile=s=>{s.uniforms.evening=dusk;s.fragmentShader='uniform float evening;\n'+s.fragmentShader.replace('#include <opaque_fragment>','outgoingLight*=evening*2.3;\n#include <opaque_fragment>')}
  for(let [x,z] of lamps){
-  const sprite=new T.Sprite(mat)
-  sprite.position.set(x,3.38+height(x,z),z);sprite.scale.set(3.4,3.4,1)
-  sprite.onBeforeRender=(r,s,c)=>{sprite.position.set(x,3.38+height(x,z),z);sprite.position.addScaledVector(c.position.clone().sub(sprite.position).normalize(),.28)}
-  scene.add(sprite)
+  const sprite=new T.Sprite(mat),y0=3.38+height(x,z)
+  sprite.position.set(x,y0,z);sprite.scale.set(3.4,3.4,1)
+  sprite.onBeforeRender=(r,s,c)=>{sprite.position.set(x,y0,z);sprite.position.addScaledVector(offset.subVectors(c.position,sprite.position).normalize(),.28)}
+  lampGroup.add(sprite)
  }
  const flag=new T.Mesh(new T.PlaneGeometry(3.34,2.12,24,12),new T.MeshLambertMaterial({color:0xbf291d,side:T.DoubleSide}))
  flag.position.set(-1.71,13.41,48.36)
- const a=flag.geometry.attributes.position
- flag.onBeforeRender=()=>{
-  for(let i=0;i<a.count;i++){
-   let u=(1.67-a.getX(i))/3.34
-   a.setZ(i,u*(.32*sin(time.value*2.6-u*7+a.getY(i)*.52)+.16*sin(time.value*4.1-u*11)))
-  }
-  a.needsUpdate=true;flag.geometry.computeVertexNormals()
+ flag.material.onBeforeCompile=s=>{
+  s.uniforms.clock=time
+  s.vertexShader='uniform float clock;\n'+s.vertexShader.replace('#include <beginnormal_vertex>',`
+   float u=(1.67-position.x)/3.34;
+   float a=clock*2.6-u*7.+position.y*.52,b=clock*4.1-u*11.;
+   float wave=.32*sin(a)+.16*sin(b);
+   vec3 objectNormal=normalize(vec3((wave-u*(2.24*cos(a)+1.76*cos(b)))/3.34,-u*.1664*cos(a),1.));
+  `).replace('#include <begin_vertex>','#include <begin_vertex>\n transformed.z=u*wave;')
  }
  scene.add(flag)
 }

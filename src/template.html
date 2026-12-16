@@ -7,7 +7,7 @@
 <title>随园 · 南京师范大学</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-:root{--pad:clamp(24px,3.5vw,68px);--v:clamp(26px,5vh,58px);--ink:#f5f1e9}
+:root{--pad:clamp(24px,3.5vw,68px);--v:clamp(26px,5vh,58px);--top:max(var(--v),env(safe-area-inset-top));--bot:max(var(--v),env(safe-area-inset-bottom));--left:max(var(--pad),env(safe-area-inset-left));--right:max(var(--pad),env(safe-area-inset-right));--ink:#f5f1e9}
 body{margin:0;background:#292719;overflow:hidden;color:var(--ink);font-family:"Songti SC",STSong,"Noto Serif CJK SC",SimSun,serif}
 canvas{display:block;cursor:grab;outline:none}canvas:active{cursor:grabbing}
 body:after{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse 30% 52% at 0 0,#1e190ea6,transparent),linear-gradient(#2418081f,transparent 20%,transparent 74%,#140f0980)}
@@ -15,18 +15,18 @@ button{cursor:pointer;outline-offset:4px;display:inline-flex;align-items:center;
 button:active{transform:scale(.95)}button:focus-visible{outline:1px solid ivory}
 svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.45}
 header,aside,nav,footer,#season{position:fixed;display:flex;z-index:1;align-items:center;gap:13px;user-select:none}
-header{top:var(--v);left:var(--pad);align-items:center;text-shadow:0 2px 17px #150f09a6;pointer-events:none;gap:17px}
+header{top:var(--top);left:var(--left);align-items:center;text-shadow:0 2px 17px #150f09a6;pointer-events:none;gap:17px}
 h1{margin:0;font:300 clamp(39px,3.75vw,63px)/1.05 "Songti SC","STSong","Noto Serif CJK SC",serif;letter-spacing:.14em}
 header div{display:grid;gap:6px;padding-left:17px;border-left:1px solid #fff5dd80}
 header b{font:400 12px/1.2 "Baskerville","Times New Roman",serif;letter-spacing:.31em}
 header small{font:400 11px/1.25 "PingFang SC","Microsoft YaHei",sans-serif;letter-spacing:.28em}
 nav,footer,#season{font-family:"PingFang SC","Microsoft YaHei",sans-serif;font-weight:400}
 #sunset[aria-pressed=true],#music[aria-pressed=true]{color:#e1d0b3;border-color:#cabea8ab}
-aside,footer{right:var(--pad)}aside{top:var(--v)}footer,nav{bottom:var(--v)}nav{left:var(--pad)}
+aside,footer{right:var(--right)}aside{top:var(--top)}footer,nav{bottom:var(--bot)}nav{left:var(--left);z-index:4}
 .round,#season,nav>button,#list{background:#201f1966;border:1px solid #fff9e254;box-shadow:0 2px 12px #2118080b;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 .round{width:44px;height:44px;border-radius:50%}
 .round:hover,nav>button:hover{background:#27251da3}
-#season{bottom:calc(var(--v) - 2px);left:50%;transform:translateX(-50%);border-radius:40px;padding:4px;gap:2px;font-size:14px}
+#season{bottom:calc(var(--bot) - 2px);left:50%;transform:translateX(-50%);border-radius:40px;padding:4px;gap:2px;font-size:14px}
 #season button{height:39px;padding:0 19px;border-radius:28px;white-space:nowrap}
 #season button[aria-pressed=true]{color:#442f1d;background:#efe9db}
 #season button[aria-pressed=true] svg{color:#907655}
@@ -35,53 +35,49 @@ aside,footer{right:var(--pad)}aside{top:var(--v)}footer,nav{bottom:var(--v)}nav{
 nav>button{border-radius:30px;height:44px;font-size:14px;gap:12px;padding:0 16px}
 #arrow{width:14px;margin-left:5px;transition:transform .3s}
 nav>button[aria-expanded=true] #arrow{transform:rotate(180deg)}
-#list{position:absolute;bottom:57px;width:min(414px,91vw);max-height:68vh;overflow:auto;grid-template-columns:repeat(2,1fr);display:grid;border-radius:18px;padding:7px;background:#211d16ad}
+#list{position:absolute;bottom:57px;width:min(414px,100vw - var(--left) - var(--right));max-height:min(68vh,100vh - var(--top) - var(--bot) - 57px);overflow:auto;grid-template-columns:repeat(2,1fr);display:grid;border-radius:18px;padding:7px;background:#19201dd9;scrollbar-width:thin;scrollbar-color:#ffffff33 transparent}
 #list[hidden]{display:none}
-#list button{padding:10px 9px;font-size:clamp(11px,2.9vw,14px);justify-content:flex-start;white-space:nowrap;border-radius:12px}
+#list button{padding:10px 9px;font-size:clamp(11px,2.9vw,14px);overflow:hidden;text-overflow:ellipsis;display:block;text-align:left;letter-spacing:.046em;white-space:nowrap;border-radius:12px}
 #list button:hover{background:#ffffff21}
 #list button[aria-current=true]{color:#e2cfab}
-#list span{font:11px Georgia;opacity:.68;margin-right:1px}
+#list button span{display:inline-block;width:27px;font:11px "Helvetica Neue",sans-serif;opacity:.68;margin-right:1px}
 #music[aria-pressed=true] path{animation:beat .84s ease-in-out infinite alternate;transform-origin:center}
 #music path:nth-child(2){animation-delay:-.46s}#music path:nth-child(3){animation-delay:-.66s}#music path:nth-child(4){animation-delay:-.24s}
 @keyframes beat{from{transform:scaleY(.45)}to{transform:scaleY(1.15)}}
 @media(max-width:680px){
- :root{--pad:16px;--v:max(24px,env(safe-area-inset-bottom))}
+ :root{--pad:16px;--v:24px;--top:max(18px,env(safe-area-inset-top))}
  .round{height:38px;width:38px}aside,footer{gap:7px}svg{width:19px;height:19px}h1{font-size:30px}header{gap:6px}header div{padding-left:9px;gap:3px}header b{font-size:9px}header small{font-size:8px}
- #season{font-size:13px;padding:3px;bottom:var(--v)}#season button{padding:0 10px;gap:5px;height:32px}
+ #season{font-size:13px;padding:3px;bottom:var(--bot)}#season button{padding:0 10px;gap:5px;height:32px}
  nav>button{padding:0;width:38px;height:38px}#current,#arrow{display:none}
 }
-@media(max-width:370px){footer{flex-direction:column-reverse}}
+
 #search{grid-column:1/-1;width:100%;border:0;background:transparent;color:#fff8ee;font:inherit;font-size:13px;letter-spacing:.08em;border-bottom:1px solid #fff3;padding:10px 11px 12px;outline:none;margin-bottom:4px}
 #search::placeholder{color:#fff9}
 #list button[hidden]{display:none}
-#current{max-width:12em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#list button{overflow:hidden;text-overflow:ellipsis;display:block;text-align:left;letter-spacing:.046em}
-#list button span{display:inline-block;width:27px;font:11px "Helvetica Neue",sans-serif}
-#list{background:#19201dd9;scrollbar-width:thin;scrollbar-color:#ffffff33 transparent}
-@media(max-width:375px){header div{display:none}}
+#current{max-width:10em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 body,nav,footer,#season,button,input,h1,header small,#list button {font-family:"Kaiti SC",STKaiti,KaiTi,"FangSong",serif}
 header small{font-size:13px;letter-spacing:.18em}
 #walk[aria-pressed=true],#tour[aria-pressed=true]{background:#fbf1da;color:#432e20}
 #pad,#walkHint{display:none}
-.walking #pad{display:block;position:fixed;bottom:calc(var(--v) + 78px);left:var(--pad);width:91px;height:91px;border-radius:50%;border:1px solid #fffa;background:#161b1952;touch-action:none;z-index:2;backdrop-filter:blur(6px)}
+.walking #pad{display:block;position:fixed;bottom:calc(var(--bot) + 78px);left:var(--left);width:91px;height:91px;border-radius:50%;border:1px solid #fffa;background:#161b1952;touch-action:none;z-index:2;backdrop-filter:blur(6px)}
 #nub{display:block;position:absolute;top:29px;left:29px;width:31px;height:31px;border-radius:50%;background:#fff6dcd9;box-shadow:0 2px 8px #0002}
 .walking #walkHint{display:block;position:fixed;top:16%;width:100%;text-align:center;color:#fff;pointer-events:none;text-shadow:0 1px 4px #000,0 1px 12px #000;animation:fade 6s forwards}
 .touring #pad,.touring #walkHint{display:none}
 @keyframes fade{0%,70%{opacity:1}100%{opacity:0}}
 #tour{border-radius:42px;padding:0 14px;width:auto}
-#current{max-width:10em}
 @media(max-width:940px){#tourText{display:none}#tour{width:44px;padding:0}footer{gap:6px}#current{max-width:6em}}
 @media(max-width:740px){footer{display:grid;grid-template-columns:38px 38px;gap:6px}#tour{width:38px;height:38px}#tour,#walk{grid-row:1}#walkHint{font-size:13px}header small{font-size:10px}}
 @media(max-width:389px){#season button{padding:0 6px}#season{left:44%}}
-#nearby{pointer-events:none;position:fixed;z-index:1;bottom:calc(var(--v) + 69px);left:50%;max-width:90vw;width:max-content;transform:translate(-50%,5px);text-align:center;font-size:clamp(15px,1.46vw,22px);letter-spacing:.16em;color:#f0ede6;opacity:0;transition:opacity .3s,transform .6s;text-shadow:0 1px 5px #111,0 0 18px #201b18;background:radial-gradient(ellipse closest-side,#221f1b8a,transparent);padding:22px 4em}
+#nearby{pointer-events:none;position:fixed;z-index:1;bottom:calc(var(--bot) + 69px);left:50%;max-width:90vw;width:max-content;transform:translate(-50%,5px);text-align:center;font-size:clamp(15px,1.46vw,22px);letter-spacing:.16em;color:#f0ede6;opacity:0;transition:opacity .3s,transform .6s;text-shadow:0 1px 5px #111,0 0 18px #201b18;background:radial-gradient(ellipse closest-side,#221f1b8a,transparent);padding:22px 4em}
 #nearby:after{content:"";display:block;width:38px;height:1px;background:linear-gradient(90deg,transparent,#d7c6aa,transparent);margin:7px auto 0}
 #nearby.on{opacity:1;transform:translate(-50%,0)}
-#credits{position:fixed;bottom:5px;left:50%;transform:translateX(-50%);font:10px Georgia,serif;color:#eeeae2;text-shadow:0 1px 3px #292929;white-space:nowrap;z-index:2}#credits a{color:inherit;text-decoration:none}
-@media(max-width:740px){#nearby{padding:16px 1.1em;bottom:calc(var(--v) + 137px)}}
+body:has(#credits:not([hidden])){--bot:max(var(--v),calc(env(safe-area-inset-bottom) + 18px))}
+#credits{position:fixed;bottom:max(5px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);font:10px Georgia,serif;color:#eeeae2;text-shadow:0 1px 3px #292929;white-space:nowrap;z-index:2}#credits a{color:inherit;text-decoration:none}
+@media(max-width:740px){#nearby{padding:16px 1.1em;bottom:calc(var(--bot) + 137px)}.walking:not(.touring) #nearby{bottom:calc(var(--bot) + 180px)}}
 #veil{position:fixed;inset:0;z-index:1;pointer-events:none;background:#1e211f;opacity:0}
 #film[aria-pressed=true],#playbar [aria-pressed=true]{color:#44362c;background:#efe9db}
-#playbar{position:fixed;z-index:2;right:var(--pad);top:calc(var(--v) + 55px);display:none;align-items:center;background:#20221fb3;backdrop-filter:blur(16px);border:1px solid #fff4;border-radius:30px;padding:3px;gap:2px}
+#playbar{position:fixed;z-index:2;right:var(--right);top:calc(var(--top) + 55px);display:none;align-items:center;background:#20221fb3;backdrop-filter:blur(16px);border:1px solid #fff4;border-radius:30px;padding:3px;gap:2px}
 #playbar button{font-size:14px;padding:0 14px;border-radius:25px;height:33px}
 #playbar #speed{font:15px Georgia,serif;letter-spacing:.01em;min-width:65px}
 .walking #playbar,.filming #playbar{display:flex}
@@ -90,10 +86,10 @@ body:not(.filming) #playbar .take{display:none}
 .filming header,.filming nav,.filming footer,.filming #season,.filming aside,.filming #playbar{transition:opacity .55s}
 .filming.quiet :is(header,nav,footer,#season,aside,#playbar){opacity:0}
 .filming.quiet :is(nav,footer,#season,aside,#playbar):has(:focus-visible){opacity:1}
-@media(max-width:480px){aside{gap:5px}header div{display:none}#playbar{top:calc(var(--v) + 47px)}}
+@media(max-width:480px){aside{gap:5px}header div{display:none}#playbar{top:calc(var(--top) + 47px)}}
 
-#signature{position:fixed;right:var(--pad);bottom:max(8px,env(safe-area-inset-bottom));color:#fff9edaa;font:9px/1.2 Georgia,serif;letter-spacing:.045em;text-shadow:0 1px 3px #15130ee0;pointer-events:none;user-select:none;z-index:3}
-@media(max-width:680px){#signature{font-size:8px;bottom:calc(var(--v) + 94px);right:14px}#credits{font-size:9px}}
+#signature{position:fixed;right:var(--right);bottom:max(8px,env(safe-area-inset-bottom));color:#fff9edaa;font:9px/1.2 Georgia,serif;letter-spacing:.045em;text-shadow:0 1px 3px #15130ee0;pointer-events:none;user-select:none;z-index:3}
+@media(max-width:680px){#signature{font-size:8px;bottom:calc(var(--bot) + 94px);right:var(--right)}#credits{font-size:9px}}
 </style>
 </head>
 <body>

@@ -40,6 +40,7 @@ export function onBridge(x,z){
   return Math.hypot(x-u-dx*t,z-v-dz*t)<1.06
  })
 }
+const centralFlights=flights.slice(0,3)
 function base(x,z){
  const west=-z
  let h=-3.25*ramp(76,179,z)+2.35*ramp(69,103,west)+7.72*ramp(107,152,west)
@@ -54,7 +55,7 @@ function base(x,z){
  h=mix(h,8.55,region(x,-15,29,18)*region(west,249,304,24))
  // The stone path climbs in flights. The two side paths bypass the stairs.
  let stair=2.35
- for(const [cx,start,w,n,d,r,y] of flights.slice(0,3))stair+=n*r*ramp(-start-.3,-start+n*d+.5,west)
+ for(const [cx,start,w,n,d,r,y] of centralFlights)stair+=n*r*ramp(-start-.3,-start+n*d+.5,west)
  h=mix(h,stair,region(x,1,9,15)*region(west,99,160,12))
  h=mix(h,10.07+2.288*ramp(199,203.68,west)+2.112*ramp(205,209.32,west),region(x,28.5,33.5,6)*region(west,194,214,7))
  return h
@@ -73,9 +74,9 @@ pad(71.8,-132,8,72,0,5.1,0)
 for(const [u,v,w,d,,a] of blocks)pad(...map(u,v),w,d,a, u===859||u===816?5.1:v===705?6.05:v===810?10.4:v===757.5?8.1:u===557?6.75:u===1202?5.25:undefined)
 for(const [u,v,w,d,a] of heritageSites)pad(...map(u,v),w,d,a)
 pad(...map(783,499),54,16,0,10.07,2)
-for(const [u,v,w,d,level] of [[854,705,58,10,6.05],[960,675,35,9,2.24],[1067,656,33,9,1.14]]){
+for(const [u,v,w,d,level] of [[854,705,58,10,6.05],[960,675,35,9,base(...map(960,675))],[1067,656,33,9,1.14]]){
  const [x,z]=map(u,v)
- pad(x+(u===854?13:11),z,w,u===854?10:d,Math.PI/2,level,0)
+ pad(x+(u===854?13:u===960?12:11),z,w,d,Math.PI/2,level,0)
 }
 pad(...map(703,736),148,89,north,6.75)
 pad(...map(694,585),73,28,Math.PI/2+north,6.75)
@@ -103,7 +104,7 @@ function platformHeight(x,z){
 export function height(x,z){
  let h=platformHeight(x,z)
  // North approach to the Tian building. Keep the street low and grade the drive up to the steps.
- if(x>-105&&x< -97)h=mix(h,3.35+2.7*ramp(-97.8,-101.7,x),region(x,-103,-97.85,1.7)*region(z,-193,-138,3))
+ if(x>-105&&x< -97)h=mix(h,3.35+2.7*ramp(-97.8,tx+18,x),region(x,-103,-97.85,1.7)*region(z,-193,-138,3))
  // Join the media lane and both court entries on a common grade. Blend the
  // hillside outside the pavement so triangles cannot bury its last metre.
  if(x>=57&&x<78&&z>=-200&&z< -90){
@@ -119,6 +120,7 @@ export function height(x,z){
  const lane=mix(h,cross,shoulder*region(x,61,129,6))
  return mix(lane,5.1,region(x,76,96,7)*region(z,-191.5,-170,2.2))
 }
+export const sideLinks=[[49,-6.2,11.6],[-50,-6.2,14.1],[48.5,49.15,68.5],[-47,52.5,70.1],[74,-33,-19.5],[74,-72.6,-60.5],[-82,-25.1,-17.1],[-82,-69.1,-55.7]]
 export function floorAt(x,z){
  const approach=x-tx-18
  if(approach>=0&&approach<4.35&&Math.abs(z-tz)<7.6)return 6.05-.18*Math.floor(approach/.29)
@@ -126,6 +128,7 @@ export function floorAt(x,z){
   const [a,b]=map(u,v),d=x-a-depth
   if(d>0&&d<8.16&&Math.abs(z-b)<w/2)return height(a,b)+rise*Math.min(1,(1+Math.floor((8.16-d)/.38))*.1)
  }
+ for(const [cx,start,end] of sideLinks)if(Math.abs(x-cx)<1.27&&z>=start&&z<=end)return .52
  if(Math.abs(x-40)<1.27&&z< -23&&z> -45)return .52
  const cross=Math.abs(z+12)
  if(cross<1.27&&(x>21.49&&x<47.15||x< -21.49&&x> -49.28))return .52

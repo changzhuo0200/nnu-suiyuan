@@ -13,7 +13,7 @@ export function college(g,w,d,h,type){
   for(let j=0;j<Math.round(h/3.33);j++){
    if(Math.abs(x)<(tian?10:5)&&j<2)continue
    const y=j*3.33+1.95
-   door(x,y,.21,2.54,1.85,0x62808d)
+   b.pane(x,y,z+.21,2.54,1.85,.18,0x62808d)
    for(const s of [-1,1])door(x+s*.49,y,.32,.07,1.84,pale)
    door(x,y+.48,.32,2.59,.075,pale)
    if(i%2===0&&j>0){
@@ -30,7 +30,7 @@ export function college(g,w,d,h,type){
   b.box(0,y/2-.5,z+4.55+i*.38,width,y+1,.39,0xc1b7a4)
  }
  b.box(0,stair/2,z+2.18,width,stair,4.45,0xb6ac9c)
- door(0,stair+1.53,.55,width-1,3.18,glass)
+ b.pane(0,stair+1.53,z+.55,width-1,3.18,.18,glass)
  for(let x=-width/2+1;x<width/2;x+=1.08)door(x,stair+1.53,.69,.073,3.18,pale)
  if(tian){
   for(let x of [-9,-3,3,9])b.box(x,4.5,z+3.78,.76,6.55,1.08,red)

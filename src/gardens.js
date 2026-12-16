@@ -4,7 +4,7 @@ import {map,north,along} from './catalog.js'
 import {scene,V,Batch,growGroup,rand,pick,pi,tau,sin,cos,surface,texture,time,winter} from './world.js'
 import {grove,bush,foliage} from './trees.js'
 import {roof} from './architecture.js'
-import {letters} from './landmarks.js'
+import {letters,block} from './landmarks.js'
 const wall=surface('wall')
 function garden(u,v,a,span){
  const [x,z]=map(u,v)
@@ -44,6 +44,7 @@ export function gardens(){
  }
  garden(1177,577,0,19);garden(1093,686,pi/2,12)
  const t=growGroup(...map(1303,580),0,.16),tea=new Batch()
+ block(t.position.x,t.position.z,13,10,0,7.5)
  tea.box(0,2,0,13,4.11,10,0xe1c490)
  for(let i=-2;i<=2;i++)tea.box(i*2.38,2,5,1.97,2.58,.22,0x495b52)
  roof(tea,15,12,4.3,3.2,1);tea.mesh(wall,t);letters(t,'陶苑',0,3.71,5.14,2.97,.89)
@@ -52,20 +53,21 @@ export function gardens(){
  for(let i=-3;i<=3;i++)stands.box(i*6.1,3.65,-6.1,.29,7.3,.31,0xb39986)
  stands.box(0,7.32,-2.91,42.8,.47,8.64,0x778897)
  stands.mesh(wall,arena)
+ block(arena.position.x-2.91*sin(north),arena.position.z-2.91*cos(north),41,6.7,north,7.56)
  const b=new Batch()
  for(let [u,v,w,d,a] of [[488,699,37,31,along],]){
   const [x,z]=map(u,v)
   b.box(x,.01,z,w,.12,d,u===488?0x639aa6:0x457969,a)
   for(let f of [-1,1]){
    b.box(x+f*(d/2-.84)*sin(a),.085,z+f*(d/2-.84)*cos(a),w-1.6,.027,.12,0xe5e5d0,a)
-   b.box(x+f*(w/2-.84)*cos(a),.085,z-f*(w/2-.84)*sin(a),.12,.027,d-1.6,0xe5e5d0,a)
+   b.box(x+f*(w/2-.84)*cos(a),.09,z-f*(w/2-.84)*sin(a),.12,.027,d-1.6,0xe5e5d0,a)
   }
   for(let s of [-1,1]){
    const cx=x+s*7.5*sin(a),cz=z+s*7.5*cos(a)
-   const rect=(i,j,w,d,h=.107,c=0xe4e9df,t=.016)=>b.box(cx+i*cos(a)+j*sin(a),h,cz-i*sin(a)+j*cos(a),w,t,d,c,a)
+   const rect=(i,j,w,d,h=.099,c=0xe4e9df,t=.016)=>b.box(cx+i*cos(a)+j*sin(a),h,cz-i*sin(a)+j*cos(a),w,t,d,c,a)
    rect(0,0,29.3,13.24,.094,0x61889b)
    for(let f of [-1,1]){
-    rect(f*11.89,0,.085,11);rect(f*6.4,0,.085,8.22)
+    rect(f*11.89,0,.085,11,.104);rect(f*6.4,0,.085,8.22,.104)
     rect(0,f*5.49,23.82,.084);rect(0,f*4.11,23.82,.084)
     rect(0,f*6.12,.12,.12,.62,0x365658,1.21)
    }
