@@ -19,7 +19,7 @@ try{
  p.on('console',m=>console.log(m.text().slice(0,300)))
  await p.goto(pathToFileURL(process.cwd()+'/'+file).href)
  await p.waitForFunction(()=>window.exposeFrame!==undefined)
- await p.addStyleTag({content:'html,body{background:transparent}canvas{visibility:hidden}*{transition:none!important;animation:none!important}#current{min-width:73px;text-align:center} nav>button,.round,#season{background:#201f1984}'})
+ await p.addStyleTag({content:'html,body{background:transparent}canvas{visibility:hidden}*{transition:none!important;animation:none!important}nav{visibility:hidden!important} nav>button,.round,#season{background:#201f1984}'})
  await p.evaluate(()=>document.fonts.ready)
  if(tall)await p.addStyleTag({content:'footer{display:flex;gap:12px}#tour,#walk,#grow,#reset{width:44px}#signature{bottom:25px;font-size:11px}#current{max-width:8em}'})
  const hud=[]
@@ -30,9 +30,20 @@ try{
   },k)
   hud.push((await p.screenshot({omitBackground:true})).toString('base64'))
  }
+ await p.addScriptTag({content:read('film/titles.js')})
  await p.addScriptTag({content:read('film/composite.js')})
  await p.evaluate(images=>setup(images),hud)
- if(task==='posters'){
+ if(task==='social'){
+  const folder=scale==='3'?'南师随园·小红书封面/':dir+'sample/'
+  fs.mkdirSync(folder,{recursive:true})
+  for(const js of ['posters','social'])await p.addScriptTag({content:read('film/'+js+'.js')})
+  for(const [format,width,height] of [['3x4',960,1280],['9x16',720,1280],['16x9',1280,720]]){
+   for(let i=0;i<3;i++){
+    const {name,data}=await p.evaluate(([i,w,h])=>social(i,w,h),[i,width,height])
+    fs.writeFileSync(folder+format+'-'+name+'.jpg',Buffer.from(data,'base64'))
+   }
+  }
+ }else if(task==='posters'){
   const location='南师随园·4K宣传图/'
   fs.mkdirSync(location,{recursive:true})
   await p.addScriptTag({content:read('film/posters.js')})

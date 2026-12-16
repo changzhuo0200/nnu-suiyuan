@@ -10,6 +10,12 @@
 - 75–87.5 秒，从全景连续下降到一号门。
 - 87.5–95 秒，回到秋晨，衔接第一帧。
 
+## 片中地名与双季封面
+
+左下角的中英文地名按镜头淡入淡出。中文取自本项目校区对照表和场景名称，英文是影片导览译名。修改 `titles.js` 中的起始秒数与文字即可调整字幕。片头和片尾共用「一号门」画面，剪辑时请保留跨循环的字幕。竖屏经过音乐厅与华夏图书馆时镜头更窄，先提示前方的校训石。俯拍的楼顶引线按 `track.js` 内的点位投影，建筑位置依模型估算。
+
+`social.js` 从银杏长椅、初雪迎面、校训石灯火三个机位生成双季封面。每张先固定相机和动画时间，渲染深秋与初雪，再以柔边渐变衔接。同一机位按画幅调整取景。倍率 3 直接输出至「南师随园·小红书封面」，含 3∶4（2880 × 3840）、9∶16（2160 × 3840）及 16∶9（3840 × 2160）。倍率 1 可在 film/work/sample 查看排版小样。中文标题优先使用系统宋体，印章用楷体。跨平台复现请确认字体已安装或替换字体栈。
+
 ## 重新导出
 
 在项目根目录执行。需要 Node.js、本机安装的 Chrome、支持 WebGL 2 和 WebCodecs H.264 编码的图形环境、带 libx264 的 FFmpeg。建议先试拍，再渲染全片。脚本会覆盖同名产物，中间文件存入 film/work。建议预留 4 GB 以上空间。
@@ -23,6 +29,7 @@ FFMPEG=ffmpeg sh film/finish.sh
 PORTRAIT=1 node film/render.mjs vertical 3
 PORTRAIT=1 FFMPEG=ffmpeg sh film/finish.sh
 node film/render.mjs posters 3
+node film/render.mjs social 3
 node film/check.mjs
 ```
 

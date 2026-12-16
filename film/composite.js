@@ -1,7 +1,6 @@
 const hud=[],scale=devicePixelRatio,base=document.querySelector('canvas'),output=document.createElement('canvas')
 const tall=innerHeight>innerWidth,W=innerWidth,H=innerHeight
 output.width=W*scale;output.height=H*scale
-const box=document.getElementById('current').getBoundingClientRect()
 const ctx=output.getContext('2d',{alpha:false})
 const font='"Kaiti SC",STKaiti,KaiTi,"FangSong",serif'
 window.setup=async images=>{
@@ -11,12 +10,13 @@ window.setup=async images=>{
  console.log('source',base.width,base.height,'target',output.width,output.height)
 }
 function compose(t){
- const {tag,w,d,high,name}=exposeFrame(t)
+ const {tag,w,d,high}=exposeFrame(t)
  ctx.drawImage(base,0,0)
  ctx.drawImage(hud[Number(w>.45)+2*Number(d>.55)],0,0)
  ctx.save();ctx.scale(scale,scale)
  ctx.textAlign='center';ctx.textBaseline='middle'
- ctx.font='15px '+font;ctx.fillStyle='#f5f1e9';ctx.fillText(name,box.x+box.width/2,box.y+box.height/2,box.width)
+ locationTitle(t)
+ ctx.fillStyle='#f5f1e9'
  if(high){
   ctx.shadowColor='#15171b';ctx.shadowBlur=2*scale
   ctx.font='10px Georgia,serif'
@@ -26,6 +26,7 @@ function compose(t){
   const a=x+offset,b=y+dy,dir=Math.sign(dy)
   ctx.save()
   ctx.globalAlpha=strength*Math.max(0,Math.min(1,(b-32)/45,(H-108-b)/30,(a-66)/42,(W-66-a)/42))
+  if(a<(tall?540:470))ctx.globalAlpha*=Math.max(0,Math.min(1,(H*.745-b)/36))
   ctx.font='16px '+font;ctx.letterSpacing='1px'
   const len=ctx.measureText(label).width+26
   if(a-len/2<308||a+len/2>W-305)ctx.globalAlpha*=Math.max(0,Math.min(1,(b-105)/22))

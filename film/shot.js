@@ -55,3 +55,8 @@ scene.traverse(o=>{
 window.portraitMode=()=>{
  renderer.setSize(720,1280);camera.aspect=9/16;camera.updateProjectionMatrix()
 }
+window.frameSize=(width,height)=>{
+ renderer.setSize(width,height)
+ camera.aspect=width/height
+ camera.updateProjectionMatrix()
+}
