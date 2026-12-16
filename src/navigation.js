@@ -1,35 +1,111 @@
 import {ripple} from './water.js'
-import {height} from './land.js'
+import {height,inPond} from './land.js'
 import * as T from 'three'
 import {clearEye} from './safety.js'
-import {scene,V,flow,wind,time,smooth,growth,winter} from './world.js'
+import {scene,V,flow,wind,time} from './world.js'
 
 export function navigate(canvas,controls,camera,actions){
  const cast=new T.Raycaster(),up=new V(0,1,0)
- const models=[],leaves=[]
+ // Batches keep neighbouring primitives contiguous. Cull short index ranges
+ // before testing triangles, without changing the renderer's draw ranges.
+ const local=new T.Ray(),inverse=new T.Matrix4(),point=new V(),a=new V(),b=new V(),c=new V()
+ function pickMesh(o){
+  const {index,attributes:{position}}=o.geometry
+  o.geometry.computeBoundingBox()
+  if(o.name==='pond'||!index||index.count<3072)return o
+  const chunks=[],stride=384
+  for(let start=0;start<index.count;start+=stride){
+   const end=Math.min(index.count,start+stride),box=new T.Box3()
+   for(let i=start;i<end;i++)box.expandByPoint(point.fromBufferAttribute(position,index.getX(i)))
+   chunks.push({box,start,end})
+  }
+  // Only double-sided building batches reach this path.
+  const proxy=new T.Mesh(o.geometry,o.material)
+  const vertex=(v,i)=>v.fromBufferAttribute(position,index.getX(i))
+  proxy.raycast=(caster,hits)=>{
+   local.copy(caster.ray).applyMatrix4(inverse.copy(o.matrixWorld).invert())
+   if(!local.intersectsBox(o.geometry.boundingBox))return
+   let distance=caster.far,nearest
+   for(const {box,start,end} of chunks){
+    if(!local.intersectsBox(box))continue
+    for(let i=start;i<end;i+=3){
+     if(!local.intersectTriangle(vertex(a,i),vertex(b,i+1),vertex(c,i+2),false,point))continue
+     point.applyMatrix4(o.matrixWorld)
+     const d=point.distanceTo(caster.ray.origin)
+     if(d<distance){distance=d;nearest??=new V();nearest.copy(point)}
+    }
+   }
+   if(nearest)hits.push({distance,point:nearest,object:o})
+  }
+  return proxy
+ }
+ const models=[],leaves=[],cursor=new T.Vector2(),startRay=new T.Ray()
  scene.traverse(o=>{
   if(!o.isMesh)return
-  if(o.geometry.attributes.center){leaves.push(o.geometry.attributes);return}
-  if(o.name==='pond'||(!o.geometry.isInstancedBufferGeometry&&o.geometry.attributes.position.count>=24))models.push(o)
- })
- function hit(e,canopy=true){
-  cast.setFromCamera(new T.Vector2(2*e.clientX/innerWidth-1,1-2*e.clientY/innerHeight),camera)
-  const ray=cast.ray
-  const ground=ray.intersectPlane(new T.Plane(up,0),new V())
-  let reach=Infinity
-  const obj=cast.intersectObjects(models,false)[0]
-  let p=ground,kind='floor'
-  if(obj&&obj.distance<reach+.12){
-   p=obj.point.clone();reach=obj.distance;kind=obj.object.name==='pond'?'pool':obj.object.name==='terrain'?'floor':'wall'
+  const {center,param}=o.geometry.attributes
+  if(center){
+   // Coarse cells bound the leaf centres, including the hit radius.
+   const cells=new Map()
+   for(let i=0;i<center.count;i++){
+    const x=Math.floor(center.getX(i)/8),z=Math.floor(center.getZ(i)/8),key=x*4096+z
+    if(!cells.has(key)){
+     const cell={x:x*8+4,z:z*8+4,r:0,indices:[],center,param}
+     cells.set(key,cell);leaves.push(cell)
+    }
+    const cell=cells.get(key)
+    cell.r=Math.max(cell.r,Math.sqrt(32)+param.getX(i)*.31)
+    cell.indices.push(i)
+   }
+  }else if(o.name==='pond'||o.material.userData.building){
+   models.push(pickMesh(o))
   }
-  if(canopy&&camera.position.y<35){
-   const pt=new V(),d=new V()
-   for(const {center,param} of leaves)for(let i=0;i<center.count;i++){
-    pt.fromBufferAttribute(center,i)
-    const t=d.subVectors(pt,ray.origin).dot(ray.direction)
-    if(t<.42||t>reach||t>40||pt.y<1.05)continue
-    if(d.lengthSq()-t*t<param.getX(i)**2*.093){
-     p=pt.clone();reach=t;kind='leaf'
+ })
+ function aim(e){
+  cursor.set(2*e.clientX/innerWidth-1,1-2*e.clientY/innerHeight)
+  cast.setFromCamera(cursor,camera)
+  return cast.ray
+ }
+ function groundDistance({origin:o,direction:d}){
+  const limit=d.y<0?Math.min(1200,(o.y+10)/-d.y):1200
+  function above(t){
+   const x=o.x+t*d.x,z=o.z+t*d.z
+   return o.y+t*d.y>(inPond(x,z)?-1.55:height(x,z))
+  }
+  let lo=0
+  for(let i=1;i<=12;i++){
+   let hi=limit*(i/12)**2
+   if(above(hi)){lo=hi;continue}
+   for(let j=0;j<14;j++){
+    const mid=(lo+hi)*.5
+    if(above(mid))lo=mid
+    else hi=mid
+   }
+   return hi
+  }
+  return Infinity
+ }
+ function hit(e,canopy=false){
+  const ray=e?aim(e):cast.ray.copy(startRay)
+  let reach=groundDistance(ray),kind='floor'
+  cast.far=reach
+  const obj=cast.intersectObjects(models,false)[0]
+  let p
+  if(obj){
+   p=obj.point;reach=obj.distance;kind=obj.object.name==='pond'?'pool':'wall'
+  }else if(Number.isFinite(reach))p=ray.at(reach,new V())
+  if(canopy&&ray.origin.y<35){
+   const pt=new V(),d=new V(),{x:dx,z:dz}=ray.direction
+   for(const {x,z,r,indices,center,param} of leaves){
+    const a=x-ray.origin.x,b=z-ray.origin.z
+    const closest=T.MathUtils.clamp((a*dx+b*dz)/(dx*dx+dz*dz||1),0,Math.min(40,reach))
+    if((a-closest*dx)**2+(b-closest*dz)**2>r*r)continue
+    for(const i of indices){
+     pt.fromBufferAttribute(center,i)
+     const t=d.subVectors(pt,ray.origin).dot(ray.direction)
+     if(t<.42||t>reach||t>40||pt.y<1.05)continue
+     if(d.lengthSq()-t*t<param.getX(i)**2*.093){
+      p=pt.clone();reach=t;kind='leaf'
+     }
     }
    }
   }
@@ -49,8 +125,10 @@ export function navigate(canvas,controls,camera,actions){
  },{passive:false,capture:true})
  controls.addEventListener('start',()=>{velocity=0;actions.cancel()})
  canvas.addEventListener('pointerdown',e=>{
+  if(!controls.enabled)return
   if(!e.isPrimary||e.button!==0){gesture=null;return}
-  gesture={x:e.clientX,y:e.clientY,t:performance.now(),start:hit(e),max:0}
+  startRay.copy(aim(e))
+  gesture={x:e.clientX,y:e.clientY,t:performance.now(),max:0}
  })
  canvas.addEventListener('pointermove',e=>{
   if(!gesture||!e.isPrimary)return
@@ -58,12 +136,14 @@ export function navigate(canvas,controls,camera,actions){
  })
  canvas.addEventListener('pointercancel',()=>gesture=null)
  canvas.addEventListener('pointerup',e=>{
-  if(!gesture||!gesture.start)return
-  const {start:{p,kind},x,y,t,max}=gesture;gesture=null
+  if(!gesture||!e.isPrimary)return
+  const {x,y,t,max}=gesture;gesture=null
   const dx=e.clientX-x,dy=e.clientY-y,dt=performance.now()-t
-  if(!controls.enabled&&max>5)return
-  if(max>5&&(dt>530||max>180))return
-  if(controls.enabled&&camera.position.y>65){if(max<6)actions.visit(p);return}
+  if(!controls.enabled||dt>530||max>180)return
+  const start=hit(null,true)
+  if(!start)return
+  const {p,kind}=start
+  if(camera.position.y>65){if(max<6)actions.visit(p);return}
   const dir=camera.getWorldDirection(new V());dir.y=0;dir.normalize()
   const sideways=dir.clone().cross(up)
   if(max>4)dir.multiplyScalar(-dy).addScaledVector(sideways,dx).normalize()

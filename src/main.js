@@ -11,7 +11,7 @@ import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {scene,structureOnly,litAt,glow,V,C,dusk,flow,pi,time,growth,groups,wind,smooth,winter} from './world.js'
 import {growTrees,fogDensity} from './trees.js'
-import {buildGrounds,animateLake} from './grounds.js'
+import {buildGrounds,animateLake,lampGroup} from './grounds.js'
 const renderer=new T.WebGLRenderer({antialias:false,powerPreference:'high-performance'})
 const canvas=renderer.domElement
 document.body.prepend(canvas)
@@ -101,12 +101,13 @@ let night=0
 let active=0,travel,season=0,bornAt=0,shadowStep=-1,last=0,started,previous
 function menu(on){if(!on){$('search').value='';findPlace()}$('list').hidden=!on;$('view').setAttribute('aria-expanded',on)}
 const alias={'中大楼 · 文学院':7,'田家炳楼（北楼）· 教育科学学院':8,'26号楼 · 新闻与传播学院':17,'22号楼 · 心理学院':18,'200号楼 · 国际文化教育学院':6,'篮球场（田径场北侧）':9,'贻芳报告厅':20,'500号楼 · 外国语学院':21,'400号楼 · 历史文博学院':22,'17号楼 · 电教楼':24,'16号楼 · 音乐学院':25,'100 号楼':3,'1号门':1,'2号门':33,'田家炳楼（南楼）':32,'田家炳楼（连接楼）':32}
-function move(i){
+function move(i,sync=true){
  movie.stop()
  if(i>=presets)i=alias[views[i][0]]??i
  walk.leave()
  menu(false)
  active=i
+ if(sync&&i<presets)history.replaceState(null,'','#view='+i)
  const lighting=views[i][3]
  if(lighting){
   if(night!==lighting.night)$('sunset').click()
@@ -141,7 +142,7 @@ views.forEach(([name],i)=>{
  b.hidden=i>=presets;b.onclick=()=>{move(i);sound.chime(i)};$('list').appendChild(b)
 })
 $('view').onclick=()=>menu($('list').hidden)
-document.addEventListener('pointerdown',e=>{if(!e.target.closest('nav'))menu(false)})
+document.addEventListener('pointerdown',e=>{if(!$('list').hidden&&!e.target.closest('nav'))menu(false)})
 $('sunset').onclick=()=>{night=1-night;$('sunset').setAttribute('aria-pressed',!!night);$('sunset').title=night?'切换日光':'切换暮色';sound.chime(2)}
 $('reset').onclick=()=>move(0)
 $('grow').onclick=()=>{bornAt=time.value;sound.chime(0);shadowStep=-1}
@@ -161,7 +162,7 @@ $('fall').onclick=()=>{movie.stop();change(0)};$('snow').onclick=()=>{movie.stop
 controls.addEventListener('start',()=>{travel=null})
 window.addEventListener('keydown',e=>{
  if(e.ctrlKey||e.altKey||e.metaKey||e.target===$("search")&&e.key!=="Escape")return
- if(e.key==='Escape')menu(false)
+ if(e.key==='Escape'&&!$('list').hidden){menu(false);$('view').focus()}
  if(e.key==='Home')move(0)
  if(e.key.toLowerCase()==='m')$('music').click()
  if(e.key.toLowerCase()==='r')$('grow').click()
@@ -171,13 +172,13 @@ window.addEventListener('keydown',e=>{
 })
 function fromPlan(){
  const preset=location.hash.match(/^#view=(\d+)$/)
- if(preset&&+preset[1]<presets)return move(+preset[1])
+ if(preset&&+preset[1]<presets)return move(+preset[1],false)
  const hash=location.hash.match(/^#site=(\d+)$/)
  if(!hash||!places[+hash[1]])return
  const [name]=places[+hash[1]]
 
  const i=alias[name]??views.findIndex(([label])=>clean(label)===clean(name))
- if(i>=0)move(i)
+ if(i>=0)move(i,false)
 }
 window.addEventListener('hashchange',fromPlan)
 let speed=1
@@ -225,6 +226,8 @@ const pilot=navigate(canvas,controls,camera,{
 })
 let lights=0,shadowMode=-1
 const autumn=new C(0xffe5b7),ice=new C(0xe0edff),gold=new C(0xe1d6bf),fog=new C(0xcadbe6),sky=new C(0xfff3db)
+const targetMin=new V(-245,-4,-540),targetMax=new V(190,48,228)
+const twilight=new C(0x8198cd),nightFog=new C(0x746975)
 function frame(t){
  if(started===undefined)started=t
  const now=time.value=(t-started)*.001,dt=Math.min(.1,now-last);last=now
@@ -235,7 +238,7 @@ function frame(t){
   controls.target.lerpVectors(start,end,smooth(f))
   if(f===1)travel=null
  }
- controls.target.clamp(new V(-245,-4,-540),new V(190,48,228))
+ controls.target.clamp(targetMin,targetMax)
  controls.maxDistance=Math.max(760,930/camera.aspect)
  document.body.classList.toggle('quiet',movie.active&&now-lastInput>3)
  if(walk.active)walk.update(dt)
@@ -244,8 +247,11 @@ function frame(t){
  if(walk.active||movie.active)pilot.sync()
  if(verify)checkEye(camera.position)
  const high=smooth((camera.position.y-26)/132)
- camera.fov=walk.active?(camera.aspect<1?78:64):((active===27||active===28?57:active===8?67:active===18?62:active===17||active===20?52:views[active]?.[3]?.fov??43)+Math.max(0,1.1-camera.aspect)*25)*(1-high)+high*54
- camera.near=walk.active?.095:Math.max(.28,camera.position.y*.014);camera.far=Math.max(1100,camera.position.y*2+450);camera.updateProjectionMatrix()
+ const fov=walk.active?(camera.aspect<1?78:64):((active===27||active===28?57:active===8?67:active===18?62:active===17||active===20?52:views[active]?.[3]?.fov??43)+Math.max(0,1.1-camera.aspect)*25)*(1-high)+high*54
+ const near=walk.active?.095:Math.max(.28,camera.position.y*.014),far=Math.max(1100,camera.position.y*2+450)
+ if(camera.fov!==fov||camera.near!==near||camera.far!==far){
+  camera.fov=fov;camera.near=near;camera.far=far;camera.updateProjectionMatrix()
+ }
  camera.updateMatrixWorld()
  const g=growth.value=Math.min(1,(now-bornAt)/(bornAt?5.8:3.85))
  if(g<1||previous!==1){
@@ -256,11 +262,12 @@ function frame(t){
  winter.value+=Math.sign(gap)*Math.min(Math.abs(gap),dt*.35*(movie.active?speed:1))
  const w=winter.value
  dusk.value+=Math.sign(night-dusk.value)*Math.min(Math.abs(night-dusk.value),dt*.56)
+ lampGroup.visible=dusk.value>.005
  const evening=smooth(dusk.value)
  sun.color.copy(autumn).lerp(ice,w);sun.intensity=(3.65-w*1.92)*(1-.915*evening)
- hemi.intensity=(1.42+.35*w)*(1-.575*evening);hemi.color.set(0xdeeaff).lerp(new C(0x8198cd),evening)
+ hemi.intensity=(1.42+.35*w)*(1-.575*evening);hemi.color.set(0xdeeaff).lerp(twilight,evening)
  scene.background.copy(sky).lerp(ice,w)
- scene.fog.color.copy(gold).lerp(fog,w).lerp(new C(0x746975),evening)
+ scene.fog.color.copy(gold).lerp(fog,w).lerp(nightFog,evening)
  scene.fog.density=fogDensity.value=(.0055+w*.0042)/(1+camera.position.y*.014+high*11)
  glow.value+=(lights-glow.value)*(1-Math.exp(-dt*3))
  const mode=camera.position.y>95?3:camera.position.z>110?1:camera.position.z< -21?2:0
@@ -273,7 +280,7 @@ function frame(t){
   Object.assign(sun.shadow.camera,{left:-span,right:span,top:span,bottom:-span,far:span*3.6})
   sun.shadow.camera.updateProjectionMatrix()
  }
- const step=Math.floor(g*17)+100*Math.floor(w*10)
+ const step=Math.floor(g*17)
  if(shadowStep!==step){renderer.shadowMap.needsUpdate=true;shadowStep=step}
  
  caption(camera,now,movie.active||travel||!$('list').hidden||g<.92)

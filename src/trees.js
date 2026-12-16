@@ -56,7 +56,6 @@ varying vec2 tuv;varying vec3 hue;varying float dist; varying float mist;
 void main(){
  float x=param.y;float f=smoothstep(param.w,param.w+.32,born);
  vec3 c=center;
- float decid=1.-step(.5,x);
  float scale=f;
  c.y*=min(1.,.7+.3*f);
  float breeze=sin(tm*1.42+c.x*1.26+c.z*.35)+.5*sin(tm*2.3+c.y*2.);
@@ -162,10 +161,12 @@ export function tree(x,z,H,type=0,size=1,detail=1){
    }
   }
  }
+ const trunkRadius=i=>r*(1-i*.07+.18*Math.max(0,1-i/3))
  for(let i=0;i<13;i++){
   let next=p.clone().add(new V(rand(-.28,.28),H*.069,rand(-.27,.27)))
-  let radius=r*(1-i*.07)
-  b.blob(p.x,p.y,p.z,radius*1.09,radius*1.09,radius*1.09,color);b.pole(p,next,radius*(i===0?1.4:1.02),color,radius-r*.065,10)
+  const radius=trunkRadius(i),tip=trunkRadius(i+1)
+  b.blob(p.x,p.y,p.z,radius,radius,radius,color,true)
+  b.pole(p,next,radius,color,tip,12)
   if(i>=3){
    let az=phase+i*2.4,dir=new V(cos(az),rand(.52,1.58),sin(az)).normalize()
    branch(next,dir,H*(.247-i*.009)*size,radius*.64,detail>1?3:2,az)
@@ -184,18 +185,23 @@ export function frameBranch(a,b,c){
   let p=curve.getPoint(i/16),q=curve.getPoint((i+1)/16)
   wood.pole(p,q,.35-i*.019,0x3d2d21,.336-i*.019,10)
   if(i<3)continue
-  let t=p.clone()
+  let t=p.clone(),direction=new V(.08,.04,i%2?-.48:.47)
   for(let k=0;k<5;k++){
-   let u=t.clone().add(new V(rand(-.36,.53),rand(-.26,.35),i%2?-.48:.47))
-   wood.pole(t,u,.069-k*.012,0x413126,.054-k*.011)
+   direction.lerp(new V(rand(-.36,.53),rand(-.26,.35),i%2?-.48:.47),.46)
+   let u=t.clone().add(direction)
+   wood.pole(t,u,.069-k*.012,0x413126,.057-k*.012)
    cluster(u,a,6,0,.65,5,.48)
-   if(k===4||k===2)for(let j=0;j<6;j++){
-    let v=u.clone().add(new V(rand(-.13,.23),rand(-.3,-.08),rand(-.17,.17)))
-    wood.pole(u,v,.014,0x42301b,.008,4)
-    foliage(v.x,v.y,v.z,rand(.36,.69),pick(palettes[0]),rand(.65,1.65),0,.54,true)
-    u=v
-   }
    t=u
+   if(k===4||k===2){
+    const twig=new V(.04,-.19,0)
+    for(let j=0;j<6;j++){
+     twig.lerp(new V(rand(-.13,.23),rand(-.3,-.08),rand(-.17,.17)),.38)
+     let v=u.clone().add(twig)
+     wood.pole(u,v,.015-j*.0016,0x42301b,.0134-j*.0016,6)
+     foliage(v.x,v.y,v.z,rand(.36,.69),pick(palettes[0]),rand(.65,1.65),0,.54,true)
+     u=v
+    }
+   }
   }
  }
  limbs.push(wood.mesh(bark))
@@ -225,10 +231,10 @@ export function bush(x,z,w,h,deep=w){
  if(structureOnly)return
  const paint=pick([0x405522,0x424f27,0x536328,0x294633])
  const skip=onPath(x,z,Math.min(2,w*.61)),start=bushData.length
- if(!skip)bulk.blob(x,h*.44,z,w*.88,h*.54,deep*.84,paint)
+ if(!skip)bulk.blob(x,h*.44,z,w*.66,h*.44,deep*.64,paint,true)
  for(let i=0;i<38;i++){
   let a=rand(0,tau),u=rand(-.24,1.56)
-  foliage(x+w*cos(u)*cos(a)*.83,h*(.38+sin(u)*.57),z+deep*cos(u)*sin(a)*.83,rand(.31,.77)*Math.min(w,h),paint,rand(.48,1.42)*(.72+.56*sin(u)))
+  foliage(x+w*cos(u)*cos(a)*.83,h*(.38+sin(u)*.57),z+deep*cos(u)*sin(a)*.83,rand(.35,.81)*Math.min(w,h),paint,rand(.48,1.42)*(.72+.56*sin(u)))
  }
  if(skip)bushData.length=start
 }
