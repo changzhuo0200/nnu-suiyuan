@@ -104,3 +104,11 @@
 可复制的署名示例
 
 > 《南师随园 · 秋去雪来》原作 [@changzhuo0200](https://github.com/changzhuo0200/nnu-suiyuan)，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。本版调整了机位与配色。
+
+## 致谢 · Acknowledgements
+
+感谢 [@hyjcde](https://github.com/hyjcde) 的开源贡献（2026.12.26），
+通过 [PR #1](https://github.com/changzhuo0200/nnu-suiyuan/pull/1)
+为项目带来了渲染性能、场景建模及移动端交互等方面的优化。
+
+感谢每一份关注与用心，让这座数字随园在共同的记忆与创作中继续生长。
