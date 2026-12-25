@@ -88,14 +88,14 @@ export function walking(canvas,camera,controls,stopTravel,speed){
   if(e.ctrlKey||e.metaKey||e.altKey||e.target.tagName==='INPUT')return
   if(e.code==='KeyF'&&!e.repeat){$('walk').click();return}
   if(!active)return
-  if(e.code==='Escape'){leave();return}
+  if(e.code==='Escape'){if($('list').hidden)leave();return}
   if(!keys.has(e.code))return
   e.preventDefault();e.stopImmediatePropagation();manual();held.add(e.code)
  },true)
  window.addEventListener('keyup',e=>held.delete(e.code))
  window.addEventListener('blur',clear)
  canvas.addEventListener('pointerdown',e=>{
-  if(!active||e.button!==0)return
+  if(!active||drag||e.button!==0)return
   manual();canvas.setPointerCapture(e.pointerId)
   drag={x:e.clientX,y:e.clientY,id:e.pointerId}
  })
@@ -111,9 +111,10 @@ export function walking(canvas,camera,controls,stopTravel,speed){
  }
  const setStick=e=>{
   const r=$('pad').getBoundingClientRect()
-  stick.set((e.clientX-r.left-r.width/2)/32,(e.clientY-r.top-r.height/2)/32).clampLength(0,1);amount()
+  stick.set((e.clientX-r.left-r.width/2)/32,(e.clientY-r.top-r.height/2)/32).clampLength(0,1)
+  stick.setLength(Math.max(0,(stick.length()-.12)/.88));amount()
  }
- $('pad').onpointerdown=e=>{manual();joystick=e.pointerId;$('pad').setPointerCapture(joystick);setStick(e)}
+ $('pad').onpointerdown=e=>{if(joystick!==null)return;manual();joystick=e.pointerId;$('pad').setPointerCapture(joystick);setStick(e)}
  $('pad').onpointermove=e=>{if(e.pointerId===joystick)setStick(e)}
  canvas.addEventListener('wheel',e=>{
   if(!active)return

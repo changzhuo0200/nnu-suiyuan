@@ -58,9 +58,21 @@ export function pond(pts){
  Object.assign(o.material.uniforms,{t:time,w:winter,wakes:{value:wakes},rings:{value:rings},dirs:{value:dirs},dusk,cloud:{value:noise}})
  o.name="pond";o.position.set(0,waterLine,-44);o.rotation.x=-Math.PI/2
  const update=o.onBeforeRender,eye=new T.Vector3(),rotation=new T.Quaternion()
- o.onBeforeRender=function(renderer,scene,camera,...args){
-  if(!o.ready||camera.position.distanceToSquared(o.position)<5600||camera.position.distanceToSquared(eye)>.09||rotation.angleTo(camera.quaternion)>.002||time.value-o.refresh>.22){
-    update.call(this,renderer,scene,camera,...args);o.ready=true;o.refresh=time.value;eye.copy(camera.position);rotation.copy(camera.quaternion)
+ let particles
+ o.onBeforeRender=function(renderer,scene,camera,geometry,material,group){
+  const p=camera.position
+  if(p.z> -14&&p.y<14&&Math.abs(p.x)<28)return
+  const interval=p.distanceToSquared(o.position)<5600?.1:.35
+  const elapsed=time.value-o.refresh
+  if(o.ready&&elapsed>=0&&elapsed<interval&&p.distanceToSquared(eye)<=.01&&rotation.angleTo(camera.quaternion)<=.001)return
+  particles??=scene.getObjectByName('weather')
+  const visible=particles?.visible
+  if(particles)particles.visible=false
+  try{
+   update.call(this,renderer,scene,camera,geometry,material,group)
+   o.ready=true;o.refresh=time.value;eye.copy(p);rotation.copy(camera.quaternion)
+  }finally{
+   if(particles)particles.visible=visible
   }
  }
  scene.add(o)

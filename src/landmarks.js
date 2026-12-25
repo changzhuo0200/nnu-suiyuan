@@ -2,7 +2,7 @@ import * as T from 'three'
 import {V,C,Batch,growGroup,texture,scene,rand,pick,pi,cos,sin,tau,surface} from './world.js'
 import {roof,hall,gallery,place} from './architecture.js'
 import {map,blocks,along} from './plan.js'
-import {height} from './land.js'
+import {height,sideLinks} from './land.js'
 import {studio,heritageSites,gates} from './catalog.js'
 export const solids=[]
 export function block(x,z,w,d,rot,tall){
@@ -21,11 +21,14 @@ function inscription(g){
  image.src=GATE_SOURCE
 }
 export function letters(g,text,x,y,z,w,h,color='#e0ca9f',bg='#6e3631',rot=0){
- const tex=texture(1536,Math.round(1536*h/w),(c,W,H)=>{
+ const scale=576/Math.max(w,h)
+ const tex=texture(Math.round(w*scale),Math.round(h*scale),(c,W,H)=>{
+  const ratio=W/1536
+  c.scale(ratio,ratio);W/=ratio;H/=ratio
   if(bg){c.fillStyle=bg;c.fillRect(0,0,W,H);c.strokeStyle=color;c.lineWidth=4;c.strokeRect(10,10,W-20,H-20)}
   c.textAlign='center';c.textBaseline='middle'
   c.font='normal '+Math.floor(Math.min(.84*H,.92*W/text.length))+'px "Kaiti SC",STKaiti,KaiTi,serif'
-  c.shadowBlur=2;c.shadowOffsetX=1.3;c.shadowOffsetY=2.6;c.shadowColor='#473624b8'
+  c.shadowBlur=2*ratio;c.shadowOffsetX=1.3*ratio;c.shadowOffsetY=2.6*ratio;c.shadowColor='#473624b8'
   c.fillStyle=color
   for(let i=0;i<text.length;i++){
    const px=W*(.03+.94*(i+.5)/text.length)
@@ -101,7 +104,7 @@ function entrance(){
   b.box(f*8.25,3.87,0,4.3,.64,1.77,gold)
   block(f*12.6,192,5.1,4.14,0,4.89)
   b.box(f*12.6,1.9,0,5.1,3.85,4.14,gold)
-  b.box(f*12.6,2.15,2.09,3.72,1.83,.1,0x324c50)
+  b.pane(f*12.6,2.15,2.09,3.72,1.83,.1,0x324c50)
   for(let i=-3;i<=3;i++)b.box(f*12.6+i*.59,2.15,2.18,.055,1.9,.1,white)
   b.box(f*12.6,3.89,0,5.72,.24,4.75,cream)
   for(let i=-14;i<=14;i++)for(let j of [-1,1])b.pole(new V(f*12.6+i*.203,4.12,j*2.51),new V(f*12.6+i*.203,4.89,0),.127,0x9f3925)
@@ -122,7 +125,7 @@ function portal(g,w,d,label,style){
   for(const s of [-1,1]){
    b.box(s*1.93,3.25,z,.65,4.21,.91,0xb2ada3)
    b.box(s*.82,2.99,z+.32,1.55,3.46,.19,0x522922)
-   b.box(s*.82,3.19,z+.43,1.24,2.12,.07,0x334243)
+   b.pane(s*.82,3.19,z+.43,1.24,2.12,.07,0x334243)
    b.box(s*2.64,3.17,z-.19,.26,.68,.28,0x62504a)
   }
   b.box(0,5.07,z,4.6,1.09,.96,0xa5a094)
@@ -137,14 +140,14 @@ function portal(g,w,d,label,style){
   b.box(f*1.9,4.98,z+.21,1.13,6.95,.12,0x462725)
   for(let i=-1;i<=1;i++){
    let y=6.56+i*1.12
-   b.box(f*1.9,y,z+.28,.88,.98,.064,0x38464b)
+   b.pane(f*1.9,y,z+.28,.88,.98,.064,0x38464b)
    for(let j=-2;j<=2;j++)b.box(f*1.9+.16*j,y,z+.34,.035,.96,.05,teal)
   }
-  b.box(f*.69,3.12,z+.35,1.14,1.89,.08,0x28363a)
+  b.pane(f*.69,3.12,z+.35,1.14,1.89,.08,0x28363a)
   for(let i=-1;i<=1;i++)b.box(f*.69+.23*i,3.12,z+.41,.052,1.9,.05,red)
   b.box(f*.71,2.79,z+.46,.067,.69,.064,0xeeb35b)
  }
- b.box(0,6.72,z+.24,2.47,2.48,.2,0x38464b)
+ b.pane(0,6.72,z+.24,2.47,2.48,.2,0x38464b)
  for(let j=-7;j<=7;j++)for(let k of [-1,1]){
   let a=j*.33,l=1.19-Math.abs(a)*.5
   b.pole(new V(-l+a*.5,6.72+(l+a*.5)*k,z+.36),new V(l+a*.5,6.72+(-l+a*.5)*k,z+.36),.036,0x774928)
@@ -172,15 +175,15 @@ function heritage(x,z,w,d,r,name,style='standard'){
   const podium=new Batch()
   podium.box(0,1.62,0,w,3.24,d,0xb3a490)
   for(let s of [-1,1])for(let i=-w/2+1.8;i<w/2;i+=3){
-   podium.box(i,1.73,s*d/2,1.51,1.95,.14,0x33424a)
+   podium.pane(i,1.73,s*d/2,1.51,1.95,.14,0x33424a)
    podium.box(i,1.73,s*(d/2+.09),.07,1.93,.05,0x847966)
   }
   const front=d/2
   podium.box(0,2.2,front+.38,4.7,4.58,.98,0x998d7e)
   podium.box(0,2.1,front+.87,3.37,3.85,.14,0x422121)
   for(let i=-1;i<=1;i++){
-   podium.box(i,1.99,front+.97,.89,1.42,.09,0x374447)
-   podium.box(i,2.89,front+.97,.89,.25,.09,0x374447)
+   podium.pane(i,1.99,front+.97,.89,1.42,.09,0x374447)
+   podium.pane(i,2.89,front+.97,.89,.25,.09,0x374447)
    podium.box(i+.39,1.67,front+1.04,.044,.43,.062,0xc19b50)
   }
   for(let s of [-1,1])podium.box(s*1.98,2.41,front+.97,.55,4.28,.42,0xc3b9ab)
@@ -251,7 +254,7 @@ function arts(){
    for(let y of [3.04,8.67]){
     for(let f of [-1,1]){
      let a=x+2+f*.745
-     b.box(a,y,z,1.38,3.53,.29,0x2e4146)
+     b.pane(a,y,z,1.38,3.53,.29,0x2e4146)
      b.box(a,y,z+s*.182,.056,3.5,.09,0x142527)
      for(let k=-1;k<=1;k++)b.box(a,y+k*.86,z+s*.186,1.41,.064,.109,0x1a2828)
     }
@@ -264,7 +267,7 @@ function arts(){
  for(let f of [-1,1]){
   b.box(f*3.01,3.12,8.46,.73,6.22,1.08,0xaaa290)
   b.box(f*1.36,2.06,8.46,2.68,4.13,.68,0x812a23)
-  for(let j=-1;j<=1;j++)b.box(f*1.36+j*.71,2.47,8.86,.57,2.64,.09,0x253339)
+  for(let j=-1;j<=1;j++)b.pane(f*1.36+j*.71,2.47,8.86,.57,2.64,.09,0x253339)
  }
  b.box(0,5.46,8.66,6.85,2.31,1.48,0xb6af9c)
  b.box(0,6.59,8.67,7.5,.37,2.18,0x847c70)
@@ -282,12 +285,12 @@ function natureStudio(){
   b.box(s*2.16,1.86,4.36,1.33,3.88,.8,0x975135)
   for(let i=0;i<3;i++){
    const u=s*(3.47+i*1.66)
-   b.box(u,2,4.05,1.36,2.09,.12,0x435154)
+   b.pane(u,2,4.05,1.36,2.09,.12,0x435154)
    b.box(u,2.4,4.14,1.4,.066,.08,0xe4dfcd)
    b.box(u,2,4.14,.06,2.11,.08,0xe4dfcd)
   }
   b.box(s*.45,1.6,4.23,.9,2.54,.37,0x62675f)
-  b.box(s*.45,1.6,4.43,.81,2.42,.04,0x283234)
+  b.pane(s*.45,1.6,4.43,.81,2.42,.04,0x283234)
  }
  for(let i=-18;i<18;i++){
   const h=i>=-7&&i<7?2.86:.26
@@ -318,7 +321,8 @@ export function landmarks(){
    b.box(11.23*f,2.36,0,.73,.16,.76,0x4e5453)
    b.box(8*f,2.26,0,6.95,.19,.55,0x414743)
   }
-  b.box(-7,1.7,0,4,3.45,3.36,0xdeb47b);b.box(-7,1.98,1.72,3.26,1.61,.18,0x384b4b)
+  block(g.position.x-7*cos(a),g.position.z+7*sin(a),4,3.36,a,4.74)
+  b.box(-7,1.7,0,4,3.45,3.36,0xdeb47b);b.pane(-7,1.98,1.72,3.26,1.61,.18,0x384b4b)
   const top=new Batch();roof(top,5,4.3,3.71,1.03,0);top.mesh(mat,g).position.x=-7
   b.mesh(mat,g)
  }
@@ -350,7 +354,7 @@ export function landmarks(){
  }
  place(gallery(22,null,true),40,-34,pi/2,.16)
  // Side links on the north and south courtyards follow the red plan lines.
- for(const [x,z0,z1] of [[49,-6.2,11.6],[-50,-6.2,14.1],[48.5,49.15,68.5],[-47,52.5,70.1],[74,-33,-19.5],[74,-72.6,-60.5],[-82,-25.1,-17.1],[-82,-69.1,-55.7]]){
+ for(const [x,z0,z1] of sideLinks){
   place(gallery(z1-z0,null,true),x,(z0+z1)*.5,pi/2,.18)
  }
 }

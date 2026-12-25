@@ -77,8 +77,8 @@ export function hall(w=32,d=13,detail=2,entry=true,porch=false){
  const b=new Batch(),box=b.box.bind(b),N=Math.round(w/3.6),step=w/N
  box(0,.62,0,w+1.4,1.24,d+1.4,stone,0,.45)
  box(0,1.22,0,w+1.65,.17,d+1.65,0xedd9b7)
- box(0,3,0,w,3.5,d,0xd7b990)
- box(0,6.7,0,w,5.1,d,cream)
+ box(0,2.95,0,w,3.4,d,0xd7b990)
+ box(0,6.95,0,w,4.6,d,cream)
  for(let s of [-1,1]){
   let z=s*d/2
   box(0,4.67,z,w+.5,.22,.48,stone)
@@ -93,7 +93,7 @@ export function hall(w=32,d=13,detail=2,entry=true,porch=false){
    for(let k=0;k<2;k++){
     const y=k?6.94:door?2.85:3.1,h=k?2.87:door?3.13:2.39,a=step*(k?.86:door?.78:.65)
     box(x,y,z+s*.026,a+.21,h+.22,.105,ox)
-    box(x,y,z+s*.079,a,h,.066,pick([0x28363a,0x38464b,0x465054,0x444345]))
+    b.pane(x,y,z+s*.079,a,h,.066,pick([0x28363a,0x38464b,0x465054,0x444345]))
     let n=detail===2?6:4
     for(let i=0;i<=n;i++)box(x+a*(i/n-.5),y,z+s*.129,i%2?.043:.086,h,.065,0x512e29)
     for(let i=0;i<4;i++)box(x,y+h*[-.48,-.18,.2,.4][i],z+s*.135,a,.055,.05,ox)

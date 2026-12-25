@@ -66,12 +66,20 @@ export function music(winter){
    next+=.428+.075*w+.009*Math.cos(step*.77)+(j===15?.039:0)
   }
  }
+ let fadeTimer
+ function playback(){
+  clearInterval(timer);clearTimeout(fadeTimer)
+  if(document.hidden){ctx.suspend();return}
+  if(!enabled){fadeTimer=setTimeout(()=>ctx.suspend(),1200);return}
+  ctx.resume()
+  queue();timer=setInterval(queue,150)
+ }
+ document.addEventListener('visibilitychange',()=>{if(ctx)playback()})
  return {toggle(){
   if(!ctx)init()
-  ctx.resume();enabled=!enabled
+  enabled=!enabled
   main.gain.setTargetAtTime(enabled?.65:0,ctx.currentTime,.19)
-  if(enabled){next=ctx.currentTime+.05;queue();timer=setInterval(queue,150)}
-  else clearInterval(timer)
+  playback()
   return enabled
  },chime(k){if(enabled)note([74,76,78,81,83][k%5],ctx.currentTime,.044,3.8)}}
 }
